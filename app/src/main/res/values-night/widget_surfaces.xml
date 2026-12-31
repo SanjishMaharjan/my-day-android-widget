@@ -1,0 +1,7 @@
+<resources>
+    <drawable name="widget_clear">@drawable/widget_clear_night</drawable>
+    <drawable name="widget_frosted">@drawable/widget_frosted_night</drawable>
+    <drawable name="widget_solid">@drawable/widget_solid_night</drawable>
+    <drawable name="widget_tile">@drawable/widget_tile_night</drawable>
+    <drawable name="widget_alert">@drawable/widget_alert_night</drawable>
+</resources>

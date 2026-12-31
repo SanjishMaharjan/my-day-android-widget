@@ -1,0 +1,16 @@
+<resources>
+    <color name="ink">#FFF2F6FF</color>
+    <color name="ink_muted">#FFCBD5EC</color>
+    <color name="accent">#FFC4D7FF</color>
+    <color name="on_accent">#FF0C1A3A</color>
+    <color name="alert">#FFFFB4A3</color>
+    <color name="alert_fill">#FF5A2418</color>
+    <color name="sun">#FFFFD27A</color>
+    <color name="menu">#FF22315A</color>
+    <color name="glass_fill">#1AFFFFFF</color>
+    <color name="glass_edge_top">#66FFFFFF</color>
+    <color name="glass_edge_bottom">#14FFFFFF</color>
+    <color name="tile_fill">#12FFFFFF</color>
+    <color name="track">#38FFFFFF</color>
+    <color name="bar">#FF6E9BFF</color>
+</resources>

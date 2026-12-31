@@ -1,0 +1,17 @@
+<resources>
+    <!-- Core colour tokens, shared by the app and the widget. Dark values: values-night/colors.xml. -->
+    <color name="ink">#FF10213F</color>
+    <color name="ink_muted">#FF34456A</color>
+    <color name="accent">#FF2347B5</color>
+    <color name="on_accent">#FFFFFFFF</color>
+    <color name="alert">#FF9C2410</color>
+    <color name="alert_fill">#FFFFE3DB</color>
+    <color name="sun">#FFFFB627</color>
+    <color name="menu">#FFF4F8FE</color>
+    <color name="glass_fill">#A6FFFFFF</color>
+    <color name="glass_edge_top">#F2FFFFFF</color>
+    <color name="glass_edge_bottom">#59FFFFFF</color>
+    <color name="tile_fill">#73FFFFFF</color>
+    <color name="track">#2410213F</color>
+    <color name="bar">#FF2347B5</color>
+</resources>

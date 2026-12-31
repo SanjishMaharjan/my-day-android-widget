@@ -1,0 +1,94 @@
+<resources>
+    <string name="app_name">My Day</string>
+    <string name="widget_description">Data use, screen time, to-dos and daily goals</string>
+
+    <string name="tab_today">Today</string>
+    <string name="tab_usage">Usage</string>
+    <string name="tab_settings">Settings</string>
+
+    <string name="mobile_data">Mobile data</string>
+    <string name="wifi">Wi-Fi</string>
+    <string name="screen_time">Screen time</string>
+    <string name="no_value">–</string>
+    <string name="left_of_limit">%1$s left</string>
+    <string name="over_limit">%1$s over</string>
+
+    <string name="todo">To do</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="goals">Goals</string>
+    <string name="count_done">%1$d/%2$d</string>
+    <string name="carried_over">Carried over</string>
+    <string name="day_left">%1$s, %2$s left today</string>
+    <plurals name="streak">
+        <item quantity="one">%d day in a row</item>
+        <item quantity="other">%d days in a row</item>
+    </plurals>
+    <string name="week_done">Done on %1$d of the last 7 days</string>
+
+    <string name="refresh">Refresh</string>
+    <string name="refreshing">Refreshing…</string>
+    <string name="updated_at">Updated %1$s</string>
+    <string name="add">Add</string>
+    <string name="add_task">Add a task</string>
+    <string name="done_item">Done: %1$s</string>
+    <string name="open_item">Not done: %1$s</string>
+    <string name="no_tasks">Nothing left to do. Tap + to add a task.</string>
+    <string name="no_goals">No goals yet. Add one in the app.</string>
+    <string name="widget_access_title">Usage Access is off</string>
+    <string name="widget_access_body">Tap to turn it on and see data use and screen time.</string>
+
+    <string name="access_title">Turn on Usage Access</string>
+    <string name="access_why">My Day needs it to read data use and screen time. The numbers stay on this phone.</string>
+    <string name="access_steps">1. Tap the button below.\n2. Choose My Day in the list.\n3. Turn on “Permit usage access”.\n4. Come back here.</string>
+    <string name="access_button">Open Usage Access settings</string>
+    <string name="access_blocked">Is the switch greyed out, or do you see “Restricted setting”? Open App info, tap ⋮ in the top corner, choose “Allow restricted settings”, then try again.</string>
+    <string name="app_info_button">Open App info</string>
+
+    <string name="add_widget">Add widget to home screen</string>
+    <string name="new_task">New task</string>
+    <string name="new_goal">New daily goal</string>
+    <string name="for_tomorrow">For tomorrow</string>
+    <string name="important">Important</string>
+    <string name="app_no_tasks">Nothing planned for today. Add your first task above.</string>
+    <string name="app_no_goals">Add something you want to do every day. Goals untick themselves at midnight.</string>
+    <string name="options_for">Options for %1$s</string>
+    <string name="mark_important">Mark as important</string>
+    <string name="unmark_important">Remove importance</string>
+    <string name="move_tomorrow">Move to tomorrow</string>
+    <string name="move_today">Move to today</string>
+    <string name="rename">Rename</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="deleted">Deleted “%1$s”</string>
+    <string name="undo">Undo</string>
+
+    <string name="last_7_days">Last 7 days</string>
+    <string name="daily_average">Daily average %1$s</string>
+    <string name="limit_line">Limit %1$s</string>
+    <string name="day_value">%1$s, %2$s</string>
+    <string name="no_record">No record</string>
+    <string name="top_apps">Most used today</string>
+    <string name="no_apps">No app use recorded yet today.</string>
+
+    <string name="limits">Daily limits</string>
+    <string name="limits_help">My Day shows what is left and marks the number when you go over. It does not block anything.</string>
+    <string name="limit_warnings">Limit warnings</string>
+    <string name="limit_warnings_help">A notification at 80% of a limit and again when you reach it. Checked about every 15 minutes.</string>
+    <string name="warnings_blocked">Notifications are turned off for My Day, so warnings cannot appear.</string>
+    <string name="notification_settings">Open notification settings</string>
+    <string name="warnings_need_limit">Set a limit above to get warnings.</string>
+    <string name="warning_near">%1$s: %2$s left today</string>
+    <string name="warning_reached">%1$s limit reached</string>
+    <string name="warning_body">You have used %1$s of %2$s.</string>
+    <string name="off">Off</string>
+    <string name="lower">Lower %1$s limit</string>
+    <string name="raise">Raise %1$s limit</string>
+    <string name="widget_glass">Widget glass</string>
+    <string name="widget_glass_help">Choose a more solid glass if the widget is hard to read on your wallpaper.</string>
+    <string name="glass_clear">Clear</string>
+    <string name="glass_frosted">Frosted</string>
+    <string name="glass_solid">Solid</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_body">Everything is stored on this phone. My Day has no internet permission and is left out of backups.</string>
+</resources>
