@@ -16,6 +16,7 @@ import com.myday.app.domain.Habit
 import com.myday.app.domain.HabitItem
 import com.myday.app.domain.HabitLog
 import com.myday.app.domain.Metric
+import com.myday.app.domain.SavedNote
 import com.myday.app.domain.Share
 import com.myday.app.domain.Span
 import com.myday.app.domain.Streaks
@@ -121,6 +122,10 @@ class HabitsViewModel(app: AppContainer) : MyDayViewModel(app) {
     }.state(null)
 
     fun save(habit: Habit) = act { plan.saveHabit(habit, LocalDate.now()) }
+}
+
+class NotesViewModel(app: AppContainer) : MyDayViewModel(app) {
+    val notes: StateFlow<List<SavedNote>?> = app.notes.all.state(null)
 }
 
 data class FocusStats(val today: Long, val week: Long, val days: List<Pair<LocalDate, Long>>)

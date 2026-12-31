@@ -9,6 +9,7 @@ import com.myday.app.domain.Goal
 import com.myday.app.domain.GoalDay
 import com.myday.app.domain.Habit
 import com.myday.app.domain.HabitLog
+import com.myday.app.domain.SavedNote
 import com.myday.app.domain.Settings
 import com.myday.app.domain.Task
 import kotlinx.serialization.Serializable
@@ -28,6 +29,7 @@ data class Backup(
     val usage: List<DailyUsage> = emptyList(),
     val apps: List<AppUsage> = emptyList(),
     val reports: List<DailyReport> = emptyList(),
+    val notes: List<SavedNote> = emptyList(),
 )
 
 class DataManager(private val store: Store, private val onReplaced: suspend () -> Unit) {
@@ -50,6 +52,7 @@ class DataManager(private val store: Store, private val onReplaced: suspend () -
                 usage = db.history().allUsage(),
                 apps = db.history().allApps(),
                 reports = db.history().allReports(),
+                notes = db.notes().allNotes(),
             )
         }
         return json.encodeToString(Backup.serializer(), backup)
@@ -75,6 +78,7 @@ class DataManager(private val store: Store, private val onReplaced: suspend () -
                 saveApps(backup.apps)
                 saveReports(backup.reports)
             }
+            store.db.notes().addNotes(backup.notes)
         }
         store.changeState { SavedState(settings = backup.settings, lastReading = it.lastReading) }
         store.change { }
@@ -92,12 +96,13 @@ class DataManager(private val store: Store, private val onReplaced: suspend () -
     // Not clearAllTables(): that cannot be part of a transaction. Days and logs go with their goal or habit.
     private fun clearRows() {
         val sql = store.db.openHelper.writableDatabase
-        for (table in listOf("tasks", "goals", "habits", "focus_sessions", "daily_usage", "app_usage", "daily_reports")) {
+        for (table in listOf("tasks", "goals", "habits", "focus_sessions", "daily_usage", "app_usage", "daily_reports", "notes")) {
             sql.execSQL("DELETE FROM $table")
         }
     }
 
     private companion object {
-        const val FORMAT = 1
+        // 2: notes. Older versions refuse such a file rather than drop the notes unseen.
+        const val FORMAT = 2
     }
 }

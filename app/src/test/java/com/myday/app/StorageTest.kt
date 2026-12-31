@@ -14,6 +14,7 @@ import com.myday.app.domain.MINUTE
 import com.myday.app.domain.Phase
 import com.myday.app.domain.TimerStatus
 import com.myday.app.domain.WidgetGlass
+import com.myday.app.domain.appendSpoken
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -121,22 +122,71 @@ class StorageTest {
         }
     }
 
+    private fun schema(version: Int) = Json
+        .parseToJsonElement(java.io.File("schemas/${MyDayDatabase::class.java.name}/$version.json").readText())
+        .jsonObject.getValue("database").jsonObject
+
     @Test
-    fun `the first database version is the exported one`() {
-        // Later migrations are tested against this file, so it must be saved and must match.
-        val schema = java.io.File("schemas/${MyDayDatabase::class.java.name}/1.json").readText()
-        val database = Json.parseToJsonElement(schema).jsonObject.getValue("database").jsonObject
-        assertEquals("1", database.getValue("version").jsonPrimitive.content)
-        assertEquals(9, database.getValue("entities").jsonArray.size)
+    fun `the database of version 3_0 keeps its rows and gains notes`() {
+        val old = schema(1)
+        val hash = old.getValue("identityHash").jsonPrimitive.content
+        val file = context.getDatabasePath(MyDayDatabase.NAME).apply { parentFile!!.mkdirs() }
+        // As Room itself made it, from the exported file.
+        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            for (entity in old.getValue("entities").jsonArray.map { it.jsonObject }) {
+                val table = entity.getValue("tableName").jsonPrimitive.content
+                val indices = entity["indices"]?.jsonArray.orEmpty().map { it.jsonObject }
+                for (item in listOf(entity) + indices) {
+                    db.execSQL(item.getValue("createSql").jsonPrimitive.content.replace("\${TABLE_NAME}", table))
+                }
+            }
+            db.execSQL("CREATE TABLE room_master_table (id INTEGER PRIMARY KEY, identity_hash TEXT)")
+            db.execSQL("INSERT INTO room_master_table VALUES (42, '$hash')")
+            db.execSQL("INSERT INTO tasks (title, createdOn, id, important, position) VALUES ('Kept', $day, 'a', 0, 1)")
+            db.version = 1
+        }
         process {
-            store.ready()
-            view()
+            assertEquals("Kept", view().tasks.single().title)
+            notes.save("n", "New")
+            assertEquals("New", notes.all.first().single().text)
             val cursor = store.db.openHelper.readableDatabase.query("SELECT identity_hash FROM room_master_table")
             cursor.use {
                 it.moveToFirst()
-                assertEquals(database.getValue("identityHash").jsonPrimitive.content, it.getString(0))
+                assertEquals(schema(2).getValue("identityHash").jsonPrimitive.content, it.getString(0))
             }
         }
+    }
+
+    // ---- Notes ----
+
+    @Test
+    fun `notes are saved, changed, ordered and undone`() = process {
+        notes.save("a", "First\nmore  ")
+        Thread.sleep(5)
+        notes.save("b", "Second")
+        notes.save("c", "  \n ")
+        assertEquals(listOf("b", "a"), notes.all.first().map { it.id })
+        val first = notes.all.first().last()
+        assertEquals("First" to "First\nmore", first.title to first.text)
+        Thread.sleep(5)
+        // Opening a note and leaving it as it was does not move it up.
+        notes.save("a", "First\nmore")
+        assertEquals("b", notes.all.first().first().id)
+        notes.save("a", "Changed")
+        assertEquals(first.createdAt, notes.all.first().first().createdAt)
+        val gone = notes.delete("a")!!
+        assertEquals(listOf("b"), notes.all.first().map { it.id })
+        plan.restore(gone)
+        assertEquals("Changed", notes.all.first().first().text)
+        assertNull(notes.delete("gone"))
+    }
+
+    @Test
+    fun `spoken words join what is there with one space`() {
+        assertEquals("Buy milk", appendSpoken("", " Buy milk "))
+        assertEquals("Buy milk and bread", appendSpoken("Buy milk", "and bread"))
+        assertEquals("One\ntwo", appendSpoken("One\n", "two"))
+        assertEquals("One", appendSpoken("One", " "))
     }
 
     // ---- Tasks and goals ----
@@ -355,6 +405,7 @@ class StorageTest {
     fun `a saved copy brings everything back`() {
         val copy = process {
             plan.addTask("Task", today)
+            notes.save("n", "Note")
             plan.addGoal("Goal", today)
             plan.setGoalDone(view().goals.single().id, true, today)
             plan.saveHabit(Habit("Habit", day, id = "h"), today)
@@ -367,10 +418,11 @@ class StorageTest {
         }
         process {
             assertTrue(view().run { tasks.isEmpty() && goals.isEmpty() && habits.isEmpty() && settings.taskTarget == null })
-            assertTrue(focus.recent.first().isEmpty())
+            assertTrue(focus.recent.first().isEmpty() && notes.all.first().isEmpty())
             plan.addTask("Replaced by the copy", today)
             data.restore(copy)
             assertEquals("Task", view().tasks.single().title)
+            assertEquals("Note", notes.all.first().single().text)
             assertTrue(view().goals.single().done && view().habits.single().done)
             assertEquals(1, focus.recent.first().size)
             assertEquals(4, view().settings.taskTarget)

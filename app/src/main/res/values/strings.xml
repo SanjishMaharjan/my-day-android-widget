@@ -125,6 +125,39 @@
     <string name="quick_focus">Focus</string>
     <string name="focus_on_this">Focus on this</string>
 
+    <!-- Notes and speech -->
+    <string name="note">Note</string>
+    <string name="notes">Notes</string>
+    <string name="new_note">New note</string>
+    <string name="speak_note">Speak a new note</string>
+    <string name="all_notes">All notes</string>
+    <string name="write">Write</string>
+    <string name="notes_empty">Write a note, or tap the microphone and say it.</string>
+    <string name="notes_not_found">No note has these words.</string>
+    <string name="search_notes">Search notes</string>
+    <string name="note_hint">Write or speak your note</string>
+    <string name="note_saved_by_itself">Saved by itself when you leave this page.</string>
+    <string name="delete_note">Delete note</string>
+    <string name="speak">Speak</string>
+    <string name="stop_listening">Stop listening</string>
+    <string name="listening">Listening…</string>
+    <string name="heard_nothing">Nothing was heard. Tap Speak and try again.</string>
+    <string name="speech_failed">Listening stopped. Tap Speak to try again.</string>
+    <string name="speech_online_title">Send your voice online?</string>
+    <string name="speech_not_on_phone">This phone cannot turn speech into text by itself for My Day.</string>
+    <string name="speech_no_language">Speech on this phone does not have your language yet.</string>
+    <string name="speech_online_body">The phone’s speech service can do it, but it may send your voice to its maker, such as Google. If you allow it, My Day will not ask again. You can change this in Settings.</string>
+    <string name="speech_allow">Allow</string>
+    <string name="speech_download">Get language</string>
+    <string name="speech_downloading">The phone was asked to download your language. Try again in a few minutes.</string>
+    <string name="not_now">Not now</string>
+    <string name="microphone_title">Microphone is off</string>
+    <string name="microphone_body">My Day needs the microphone to turn your speech into text. Allow it under Permissions.</string>
+    <string name="speech_none_title">No speech service</string>
+    <string name="speech_none_body">This phone has no app that turns speech into text. The microphone on your keyboard may still work.</string>
+    <string name="online_speech">Speech service that may go online</string>
+    <string name="online_speech_help">Used only when the phone cannot turn speech into text by itself.</string>
+
     <!-- Habits -->
     <string name="app_no_habits">No habits for today. A habit can have its own days, a count or a time, and a reminder.</string>
     <string name="habits_empty">A habit is something you want to keep doing: every day, on set days, or a few times a week.</string>
@@ -310,7 +343,7 @@
     <string name="clear_usage">Delete usage history</string>
     <string name="clear_usage_ask">This deletes the kept screen time, data and app history. Android’s own records stay, so the last few days come back at the next refresh.</string>
     <string name="delete_all">Delete all data</string>
-    <string name="delete_all_ask">This deletes your tasks, habits, goals, focus sessions, history and settings. It cannot be undone.</string>
+    <string name="delete_all_ask">This deletes your notes, tasks, habits, goals, focus sessions, history and settings. It cannot be undone.</string>
     <string name="data_deleted">Deleted</string>
     <string name="data_failed">That did not work. Nothing was changed.</string>
 </resources>

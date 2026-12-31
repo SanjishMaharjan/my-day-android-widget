@@ -1,6 +1,7 @@
 package com.myday.app.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Insert
@@ -17,6 +18,7 @@ import com.myday.app.domain.Goal
 import com.myday.app.domain.GoalDay
 import com.myday.app.domain.Habit
 import com.myday.app.domain.HabitLog
+import com.myday.app.domain.SavedNote
 import com.myday.app.domain.Task
 import kotlinx.coroutines.flow.Flow
 
@@ -147,23 +149,38 @@ interface HistoryDao {
     @Query("DELETE FROM app_usage") suspend fun clearApps()
 }
 
+@Dao
+interface NoteDao {
+    @Query("SELECT * FROM notes ORDER BY editedAt DESC")
+    fun notes(): Flow<List<SavedNote>>
+
+    @Query("SELECT * FROM notes") suspend fun allNotes(): List<SavedNote>
+    @Query("SELECT * FROM notes WHERE id = :id") suspend fun note(id: String): SavedNote?
+    @Upsert suspend fun save(note: SavedNote)
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addNotes(notes: List<SavedNote>)
+    @Query("DELETE FROM notes WHERE id = :id") suspend fun delete(id: String)
+}
+
 @Database(
     entities = [
         Task::class, Goal::class, GoalDay::class, Habit::class, HabitLog::class, FocusSession::class,
-        DailyUsage::class, AppUsage::class, DailyReport::class,
+        DailyUsage::class, AppUsage::class, DailyReport::class, SavedNote::class,
     ],
-    version = 1,
+    version = 2,
+    // 2: the notes table. Room derives the step from the two files in app/schemas.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class MyDayDatabase : RoomDatabase() {
     abstract fun plan(): PlanDao
     abstract fun history(): HistoryDao
+    abstract fun notes(): NoteDao
 
     companion object {
         const val NAME = "my_day.db"
 
         /**
          * There is deliberately no destructive fallback: a new version without its migration must fail in
-         * the tests, not empty someone's phone. Add migrations with `addMigrations`.
+         * the tests, not empty someone's phone. Add migrations above.
          */
         fun open(context: Context): MyDayDatabase =
             Room.databaseBuilder(context, MyDayDatabase::class.java, NAME).build()

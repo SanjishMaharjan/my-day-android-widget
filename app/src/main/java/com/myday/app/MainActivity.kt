@@ -87,11 +87,14 @@ import com.myday.app.design.skyAt
 import com.myday.app.domain.Settings
 import com.myday.app.ui.DayViewModel
 import com.myday.app.ui.EditHabitPage
+import com.myday.app.ui.EditNotePage
 import com.myday.app.ui.FocusScreen
 import com.myday.app.ui.FocusViewModel
 import com.myday.app.ui.HabitPage
 import com.myday.app.ui.HabitsPage
 import com.myday.app.ui.HabitsViewModel
+import com.myday.app.ui.NotesPage
+import com.myday.app.ui.NotesViewModel
 import com.myday.app.ui.Page
 import com.myday.app.ui.PagesSaver
 import com.myday.app.ui.ReportsScreen
@@ -249,6 +252,11 @@ fun MyDayApp(
                                     when (page) {
                                         Page.Habits -> HabitsPage(habits, padding, ::open, ::back)
                                         is Page.Habit -> HabitPage(page.id, habits, vm, padding, ::open, ::back)
+                                        Page.Notes ->
+                                            NotesPage(myDayViewModel { NotesViewModel(it) }, padding, ::open, ::back)
+                                        is Page.EditNote -> EditNotePage(
+                                            page.id, page.speak, myDayViewModel { NotesViewModel(it) }, vm, padding, ::back,
+                                        )
                                         is Page.EditHabit -> EditHabitPage(page.id, habits, padding, ::back)
                                     }
                                 }

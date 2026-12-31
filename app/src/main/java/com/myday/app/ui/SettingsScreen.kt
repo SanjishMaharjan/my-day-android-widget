@@ -97,7 +97,7 @@ fun SettingsScreen(settings: Settings, vm: DayViewModel, list: LazyStaggeredGrid
             }
         }
         item(key = "widgets") { WidgetsPane(settings, ::set) }
-        item(key = "privacy") { DataPane() }
+        item(key = "privacy") { DataPane(settings, ::set) }
     }
 }
 
@@ -270,7 +270,7 @@ private fun WidgetsPane(settings: Settings, set: Change) = Pane {
 private enum class Ask { RESTORE, CLEAR_USAGE, DELETE_ALL }
 
 @Composable
-private fun DataPane() = Pane {
+private fun DataPane(settings: Settings, set: Change) = Pane {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var ask by remember { mutableStateOf<Ask?>(null) }
@@ -306,7 +306,11 @@ private fun DataPane() = Pane {
     }
 
     PaneTitle(stringResource(R.string.privacy))
-    Reading(stringResource(R.string.privacy_body), Modifier.padding(top = Space.xs, bottom = Space.m))
+    Reading(stringResource(R.string.privacy_body), Modifier.padding(top = Space.xs, bottom = Space.s))
+    SwitchRow(
+        stringResource(R.string.online_speech), settings.onlineSpeech, { on -> set { it.copy(onlineSpeech = on) } },
+        Modifier.padding(bottom = Space.m), stringResource(R.string.online_speech_help),
+    )
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         QuietButton(stringResource(R.string.export), { export.launch("my-day-${LocalDate.now()}.json") })
         QuietButton(stringResource(R.string.restore), { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) })

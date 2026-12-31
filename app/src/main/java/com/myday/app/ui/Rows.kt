@@ -60,6 +60,7 @@ import com.myday.app.design.Type
 import com.myday.app.domain.GoalItem
 import com.myday.app.domain.Settings
 import com.myday.app.domain.UsageSnapshot
+import com.myday.app.domain.appendSpoken
 import com.myday.app.domain.formatDuration
 import com.myday.app.openAppInfo
 import com.myday.app.openUsageAccess
@@ -134,6 +135,7 @@ fun AddTask(focus: FocusRequester, onAdd: (title: String, tomorrow: Boolean, imp
     AddLine(
         label = R.string.new_task,
         focus = focus,
+        speech = true,
         extras = {
             Row(Modifier.padding(top = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 ToggleChip(stringResource(R.string.for_tomorrow), tomorrow) { tomorrow = it }
@@ -147,20 +149,24 @@ fun AddTask(focus: FocusRequester, onAdd: (title: String, tomorrow: Boolean, imp
     }
 }
 
-/** A text field that adds what was typed. [extras] show only while something is typed. */
+/** A text field that adds what was typed, or spoken with [speech]. [extras] show once there is some text. */
 @Composable
 fun AddLine(
     label: Int,
     focus: FocusRequester = remember { FocusRequester() },
+    speech: Boolean = false,
     extras: @Composable () -> Unit = {},
     onAdd: (String) -> Unit,
 ) {
     var title by rememberSaveable { mutableStateOf("") }
+    val voice = if (speech) rememberVoice { title = appendSpoken(title, it) } else null
     fun submit() {
+        voice?.finish()
         if (title.isNotBlank()) onAdd(title)
         title = ""
     }
     GlassField(title, { title = it }, stringResource(label), ::submit, Modifier.padding(top = Space.m), focus) {
+        if (voice != null) VoiceButton(voice)
         GlassIconButton(
             R.drawable.ic_add,
             stringResource(R.string.add),
@@ -169,6 +175,7 @@ fun AddLine(
             tint = Day.colors.accent,
         )
     }
+    if (voice != null) Hearing(voice, Modifier.padding(horizontal = Space.l, vertical = Space.s))
     if (title.isNotBlank()) extras()
 }
 

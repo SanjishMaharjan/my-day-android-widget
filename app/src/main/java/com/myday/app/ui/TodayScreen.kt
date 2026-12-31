@@ -104,6 +104,7 @@ fun TodayScreen(
                 QuickAction(R.drawable.ic_today, R.string.quick_task) { type(tasksAt, taskField) }
                 QuickAction(R.drawable.ic_habit, R.string.quick_habit) { onOpen(Page.EditHabit(null)) }
                 QuickAction(R.drawable.ic_star, R.string.quick_goal) { type(goalsAt, goalField) }
+                QuickAction(R.drawable.ic_note, R.string.note) { onOpen(Page.EditNote(null)) }
                 if (day.timer.status == TimerStatus.IDLE) {
                     QuickAction(R.drawable.ic_focus, R.string.quick_focus) {
                         vm.act { focus.start() }
@@ -159,6 +160,7 @@ fun TodayScreen(
                 }
             }
         }
+        item(key = "notes") { NotesPane(myDayViewModel { NotesViewModel(it) }, onOpen) }
         if (!noAccess) item(key = "usage") { UsageStrip(day.usage, day.settings) }
         if (!widgetPlaced) {
             item(key = "widget") {

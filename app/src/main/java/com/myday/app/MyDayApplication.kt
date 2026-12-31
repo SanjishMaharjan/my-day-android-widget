@@ -6,6 +6,7 @@ import androidx.glance.appwidget.updateAll
 import com.myday.app.data.DataManager
 import com.myday.app.data.FocusRepository
 import com.myday.app.data.MyDayDatabase
+import com.myday.app.data.NoteRepository
 import com.myday.app.data.PlanRepository
 import com.myday.app.data.Store
 import com.myday.app.data.UsageRepository
@@ -42,6 +43,7 @@ class AppContainer(
     val store = Store(MyDayDatabase.open(context), openSavedState(context, scope)) { redrawWidgets() }
     val reminders = Reminders(context, store, alarms)
     val plan = PlanRepository(store) { reminders.sync() }
+    val notes = NoteRepository(store)
     val focus = FocusRepository(store, FocusSignals(context, alarms, notifier), clock)
     val usage = UsageRepository(store, UsageReader(context), notifier)
     val data = DataManager(store) {

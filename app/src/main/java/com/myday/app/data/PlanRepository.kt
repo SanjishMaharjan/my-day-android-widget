@@ -5,6 +5,7 @@ import com.myday.app.domain.GoalDay
 import com.myday.app.domain.Habit
 import com.myday.app.domain.HabitKind
 import com.myday.app.domain.HabitLog
+import com.myday.app.domain.SavedNote
 import com.myday.app.domain.Task
 import com.myday.app.domain.cleanTitle
 import java.time.LocalDate
@@ -19,6 +20,10 @@ sealed interface Deleted {
 
     data class OfGoal(val goal: Goal, val days: List<GoalDay>) : Deleted {
         override val title get() = goal.title
+    }
+
+    data class OfNote(val note: SavedNote) : Deleted {
+        override val title get() = note.title
     }
 
     data class OfHabit(val habit: Habit, val logs: List<HabitLog>) : Deleted {
@@ -152,6 +157,7 @@ class PlanRepository(private val store: Store, private val onHabitsChanged: susp
                     plan().addGoals(listOf(deleted.goal))
                     plan().addGoalDays(deleted.days)
                 }
+                is Deleted.OfNote -> notes().addNotes(listOf(deleted.note))
                 is Deleted.OfHabit -> {
                     plan().addHabits(listOf(deleted.habit))
                     plan().addHabitLogs(deleted.logs)

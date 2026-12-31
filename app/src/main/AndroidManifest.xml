@@ -19,10 +19,23 @@
     <!-- Sets the timer and the reminders again after a restart, which clears all alarms. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Speaking a note or task. Asked for on the first tap on the microphone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
     <!-- No INTERNET permission: the app cannot send anything off the device. -->
 
     <!-- Lets the "Most used today" list show app names and icons. -->
     <queries>
+        <!-- Finds the phone's speech services. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

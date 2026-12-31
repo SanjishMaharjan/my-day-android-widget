@@ -33,4 +33,6 @@ data class Settings(
     val taskTarget: Int? = null,
     val focusTargetMinutes: Int? = null,
     val showScore: Boolean = true,
+    /** The user agreed that the phone's speech service may send their voice online. */
+    val onlineSpeech: Boolean = false,
 )

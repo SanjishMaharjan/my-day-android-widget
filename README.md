@@ -1,6 +1,6 @@
 # My Day
 
-An Android app (Android 10 and later) for your whole day: to-dos, habits, daily goals, a focus timer,
+An Android app (Android 10 and later) for your whole day: to-dos, notes, habits, daily goals, a focus timer,
 screen time, data use and reports, with four home screen widgets. Everything stays on the phone. The app
 has no internet permission, no account and no tracking, and it is left out of backups.
 
@@ -53,6 +53,8 @@ the phone was built on another computer. Uninstall that one first. This deletes 
 - **Habits:** yes or no, a count, or minutes; every day, on set days, or a number of days a week. Each has
   streaks, a completion rate, a calendar where a past day can be corrected, history and a reminder. Archiving
   hides a habit and keeps its history.
+- **Notes:** written or spoken, with search. A note saves itself when you leave it. Tap the microphone, also
+  beside **New task**, and talk.
 - **Usage:** seven days of screen time, mobile data and Wi-Fi, and the most used apps of each day.
 - **Focus:** 15, 25, 50 or 90 minutes, or any length up to 3 hours, with short and long breaks. A session can
   belong to a task. It blocks no other apps.
@@ -91,6 +93,10 @@ Drag a widget's edges to resize it. A smaller one shows less.
 - **Focus timer:** works from the clock, not from a running process, so it is right after the app was closed
   or the phone restarted. One alarm marks the end. Stop keeps an unfinished session, Reset discards it. A
   session past midnight belongs to the day it began.
+- **Speech:** on Android 12 and later with speech recognition on the phone, your voice stays on the phone. It
+  listens in the phone's first language, and stops after a silence, when you tap Stop, or when you leave.
+  Otherwise the phone's own speech service can do it, but that may send your voice online, so My Day asks first.
+  You can take this back in **Settings > Privacy**.
 - **Android 10 and 11:** the tab bar is not blurred, and after a switch between light and dark the widgets
   change at their next refresh.
 
@@ -115,6 +121,7 @@ the score off in Settings.
 | --- | --- |
 | Usage access | Screen time and data use. You grant it yourself. |
 | Notifications | Reminders, warnings and the timer. Asked for when you turn one on. |
+| Microphone | Speaking a note or task. Asked for on the first tap on the microphone. |
 | Exact alarms | Ending a focus session and reminding you on the minute |
 | Start after restart | Setting those alarms again |
 
@@ -127,7 +134,7 @@ moment. None gives internet access.
 | --- | --- |
 | `domain` | The rules: streaks, timer, score, limits, screen time. No Android calls. |
 | `data` | The Room database, settings, and the repositories that change them |
-| `platform` | Android services: usage statistics, alarms, notifications |
+| `platform` | Android services: usage statistics, alarms, notifications, speech |
 | `ui`, `design`, `widget` | Screens, the design system, the widgets |
 
 The root package holds what Android starts by name. Do not rename `MainActivity`, `MyDayWidgetReceiver` or
@@ -136,7 +143,7 @@ The root package holds what Android starts by name. Do not rename `MainActivity`
 **Database:** Room holds everything but the settings, the timer and the last reading, which are in a DataStore
 file. Versions before 3.0 had no database. On first start their tasks, goals and today's usage move into it in
 one step that is safe to repeat. `app/schemas` holds the exported schema. To change a table, raise the version
-in `MyDayDatabase`, add a migration, and commit the new schema file. There is no fallback that deletes data.
+in `MyDayDatabase`, add a migration, as version 2 did for notes, and commit the new schema file. There is no fallback that deletes data.
 
 ## Design system
 

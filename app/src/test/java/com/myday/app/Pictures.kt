@@ -84,6 +84,8 @@ abstract class Pictures {
             addTask("Buy groceries", today)
             addTask("Pack for the trip", today, tomorrow = true)
             setTaskDone(day.store.today.first().tasks.first { it.title == "Buy groceries" }.id, true, today)
+            day.notes.save("n1", "Ideas for the letter\nStart with the project from last year, then why this course.")
+            day.notes.save("n2", "Ask Maya about the train on Friday")
             addGoal("Read 10 pages", today)
             addGoal("Walk 30 minutes", today)
             val (read, walk) = day.store.today.first().goals.map { it.id }
