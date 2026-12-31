@@ -1,8 +1,10 @@
 <resources>
-    <!-- Widget surfaces that follow the light or dark setting. See WidgetSurface in MyDayWidget.kt. -->
+    <!-- Widget surfaces that follow the light or dark setting. See WidgetSurface in WidgetParts.kt. -->
     <drawable name="widget_clear">@drawable/widget_clear_day</drawable>
     <drawable name="widget_frosted">@drawable/widget_frosted_day</drawable>
     <drawable name="widget_solid">@drawable/widget_solid_day</drawable>
     <drawable name="widget_tile">@drawable/widget_tile_day</drawable>
     <drawable name="widget_alert">@drawable/widget_alert_day</drawable>
+    <drawable name="widget_light">@drawable/widget_light_day</drawable>
+    <drawable name="widget_dense">@drawable/widget_dense_day</drawable>
 </resources>

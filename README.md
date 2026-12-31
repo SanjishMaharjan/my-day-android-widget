@@ -1,8 +1,8 @@
 # My Day
 
-An Android app (Android 10 and later) with a resizable home screen widget: today's mobile and Wi-Fi
-data, screen time, a to-do list and daily goals. Everything stays on the phone. The app has no
-internet permission and is left out of backups.
+An Android app (Android 10 and later) for your whole day: to-dos, habits, daily goals, a focus timer,
+screen time, data use and reports, with four home screen widgets. Everything stays on the phone. The app
+has no internet permission, no account and no tracking, and it is left out of backups.
 
 ## Build the APK
 
@@ -32,8 +32,9 @@ Either way the APK is `app/build/outputs/apk/debug/app-debug.apk`.
 1. Send `app-debug.apk` to the phone and open it in the Files app.
 2. Allow installs from that app when asked, then tap **Install**.
 
-"App not installed" usually means a copy built on another computer is already there. Uninstall that
-one first; this deletes its tasks and goals.
+An update installs over the old version and keeps your data. "App not installed" usually means the copy on
+the phone was built on another computer. Uninstall that one first. This deletes its data, so if it is version
+3.0 or later, use **Settings > Privacy > Save a copy to a file** before, and **Restore from a file** after.
 
 ## First run
 
@@ -41,44 +42,108 @@ one first; this deletes its tasks and goals.
 2. Choose **My Day**, turn on **Permit usage access**, and go back to the app.
 3. If the switch is greyed out or you see "Restricted setting" (Android 13 and later, when installed
    from an APK file): **Settings > Apps > My Day > ⋮ > Allow restricted settings**, then repeat step 2.
-4. Tap **Add widget to home screen**, or long-press the home screen and choose **Widgets > My Day**.
+4. Add a widget in **Settings > Widgets**, or long-press the home screen and choose **Widgets > My Day**.
 5. Long-press the widget and drag its edges to resize it.
 
 ## What it does
 
-- **Today:** to-dos with important ones first, tasks for tomorrow, and daily goals with streaks. The
-  menu beside an item renames, moves or deletes it, and a delete can be undone.
-- **Usage:** seven days of screen time, mobile data and Wi-Fi, and today's most used apps. Tap a bar to
-  see that day.
-- **Settings:** daily limits for mobile data and screen time, and how solid the widget's glass is.
-- **Widget:** tick items off, tap + to type a new task, or refresh. Below about four cells wide or three
-  high it shows less.
+- **Today:** an overview with progress and quick add, to-dos with important ones first, tasks for tomorrow,
+  habits, and daily goals with streaks. The menu beside an item renames, moves or deletes it, and a delete
+  can be undone.
+- **Habits:** yes or no, a count, or minutes; every day, on set days, or a number of days a week. Each has
+  streaks, a completion rate, a calendar where a past day can be corrected, history and a reminder. Archiving
+  hides a habit and keeps its history.
+- **Usage:** seven days of screen time, mobile data and Wi-Fi, and the most used apps of each day.
+- **Focus:** 15, 25, 50 or 90 minutes, or any length up to 3 hours, with short and long breaks. A session can
+  belong to a task. It blocks no other apps.
+- **Reports:** a week or a month at a time, compared with the one before, with a calendar and the score.
+- **Settings:** theme, glass, widgets, limits, targets, the timer, notifications, and your data.
+
+| Widget | Shows |
+| --- | --- |
+| My Day | The full dashboard. Choose its sections in Settings. |
+| Next up | The next thing to do, to tick off in place |
+| Focus timer | Time left, with start, pause and stop |
+| Usage | Screen time and data, today and this week |
+
+Drag a widget's edges to resize it. A smaller one shows less.
 
 ## How it behaves
 
 - **Refresh:** every 15 minutes, just after midnight, when you open the app, and with the refresh
   button. Android can delay background refreshes while the phone sleeps or saves battery. If they stop,
-  set the app's battery use to **Unrestricted**.
+  set the app's battery use to **Unrestricted**. Without a widget or limit warnings nothing runs in the
+  background.
 - **Limits** show what is left and mark the number when you go over. They block nothing.
 - **Limit warnings** are off until you turn them on in Settings. Each limit warns at 80% and again when
   reached, once a day each; changing the limit starts afresh. Usage is checked at each refresh, so a warning
   can come 15 minutes late, or later while the phone saves battery. They work without a widget too.
 - **Screen time:** time with the screen on and an app or the home screen in front. The lock screen is not
   counted. Digital Wellbeing uses its own rules, so its total can differ a little.
-- **Screen time history:** Android keeps the detail for only a few days on some phones. Days it has
-  forgotten say "No record".
+- **History:** Android keeps the detail of app use for only a few days. My Day keeps what it reads, so its
+  record grows from the day you install version 3.0. Days it does not know say "No record".
 - **Data use:** Android records it in blocks of about an hour or more. Where midnight falls inside a block
   (for example in Nepal, UTC+5:45), the first part of the day is an estimate.
 - **To-dos:** unfinished ones stay, marked "Carried over". Finished ones go the next day.
 - **Goals:** untick themselves at midnight. A streak is lost only once a whole day is missed.
-- **Android 10 and 11:** the tab bar is not blurred, and after a switch between light and dark the widget
-  changes at its next refresh.
+- **Habit streaks:** only planned days count, and rest days never break one. A habit with a number of days a
+  week counts weeks. Weeks begin where your phone's language and region say. A new target applies from today.
+- **Focus timer:** works from the clock, not from a running process, so it is right after the app was closed
+  or the phone restarted. One alarm marks the end. Stop keeps an unfinished session, Reset discards it. A
+  session past midnight belongs to the day it began.
+- **Android 10 and 11:** the tab bar is not blurred, and after a switch between light and dark the widgets
+  change at their next refresh.
+
+### The score
+
+Each part is the share you finished that day, and the score is their weighted average from 0 to 100:
+
+| Part | Weight | Share |
+| --- | --- | --- |
+| Tasks | 30 | done of all due, or of your target |
+| Habits | 30 | done of those planned |
+| Focus | 20 | time of your target; counts only if you set one |
+| Goals | 20 | done of all |
+
+A part with nothing planned is left out, and the others share its weight. A day without a record has no score,
+not a zero. Averages and comparisons leave such days out, and today too, because it is not over. You can turn
+the score off in Settings.
+
+## Permissions
+
+| Permission | For |
+| --- | --- |
+| Usage access | Screen time and data use. You grant it yourself. |
+| Notifications | Reminders, warnings and the timer. Asked for when you turn one on. |
+| Exact alarms | Ending a focus session and reminding you on the minute |
+| Start after restart | Setting those alarms again |
+
+WorkManager, the library behind the refresh, adds a few of its own, such as keeping the phone awake for a
+moment. None gives internet access.
+
+## Code
+
+| Package | Holds |
+| --- | --- |
+| `domain` | The rules: streaks, timer, score, limits, screen time. No Android calls. |
+| `data` | The Room database, settings, and the repositories that change them |
+| `platform` | Android services: usage statistics, alarms, notifications |
+| `ui`, `design`, `widget` | Screens, the design system, the widgets |
+
+The root package holds what Android starts by name. Do not rename `MainActivity`, `MyDayWidgetReceiver` or
+`RefreshWorker`: placed widgets and scheduled work refer to them.
+
+**Database:** Room holds everything but the settings, the timer and the last reading, which are in a DataStore
+file. Versions before 3.0 had no database. On first start their tasks, goals and today's usage move into it in
+one step that is safe to repeat. `app/schemas` holds the exported schema. To change a table, raise the version
+in `MyDayDatabase`, add a migration, and commit the new schema file. There is no fallback that deletes data.
 
 ## Design system
 
 - Colours: `app/src/main/res/values/colors.xml` (light) and `values-night/colors.xml` (dark), shared by
   the app and the widget.
 - Type, spacing and corners: `design/Tokens.kt`. Glass parts: `design/Glass.kt`. Sky and sun: `design/Sky.kt`.
+  Charts: `design/Charts.kt`.
 - `ContrastTest` checks text on the glass against every hour's sky. Run it after changing a colour.
 - Fonts: Bricolage Grotesque and Figtree, both under the SIL Open Font License (see `licenses`).
 
@@ -86,4 +151,4 @@ one first; this deletes its tasks and goals.
 
     ./gradlew testDebugUnitTest
 
-This also saves pictures of the widget and app to `app/build/screenshots`.
+This also saves pictures of the widgets and app to `app/build/screenshots`.

@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 android {
@@ -14,8 +16,8 @@ android {
         applicationId = "com.myday.app"
         minSdk = 29 // Android 10
         targetSdk = 36
-        versionCode = 3
-        versionName = "2.1"
+        versionCode = 4
+        versionName = "3.0"
     }
 
     buildFeatures {
@@ -29,7 +31,16 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.maxParallelForks = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 3)
+            it.maxHeapSize = "2g"
+        }
     }
+}
+
+// Every database version is written here, so later versions can be tested against older ones.
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
@@ -37,6 +48,10 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
     implementation(libs.glance.appwidget)
     implementation(libs.work.runtime)
     implementation(libs.datastore)

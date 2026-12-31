@@ -1,4 +1,4 @@
-package com.myday.app
+package com.myday.app.ui
 
 import android.os.Build
 import android.text.format.Formatter
@@ -8,54 +8,41 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.myday.app.R
 import com.myday.app.design.Day
-import com.myday.app.design.DayArc
 import com.myday.app.design.GlassField
 import com.myday.app.design.GlassIconButton
 import com.myday.app.design.Meter
@@ -70,187 +57,15 @@ import com.myday.app.design.Shape
 import com.myday.app.design.Space
 import com.myday.app.design.ToggleChip
 import com.myday.app.design.Type
-import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
-import kotlinx.coroutines.launch
+import com.myday.app.domain.GoalItem
+import com.myday.app.domain.Settings
+import com.myday.app.domain.UsageSnapshot
+import com.myday.app.domain.formatDuration
+import com.myday.app.openAppInfo
+import com.myday.app.openUsageAccess
 
 @Composable
-fun TodayScreen(
-    day: DayView,
-    now: LocalDateTime,
-    repository: DayRepository,
-    snackbar: SnackbarHostState,
-    list: LazyListState,
-    padding: PaddingValues,
-    modifier: Modifier,
-    widgetPlaced: Boolean,
-    quickAdd: Boolean,
-    onQuickAddShown: () -> Unit,
-) {
-    val context = LocalContext.current
-    val resources = LocalResources.current
-    val scope = rememberCoroutineScope()
-    val taskField = remember { FocusRequester() }
-
-    fun edit(change: (AppData) -> AppData) {
-        scope.launch { repository.edit(change) }
-    }
-
-    fun deleted(title: String, restore: (AppData) -> AppData) {
-        scope.launch {
-            snackbar.currentSnackbarData?.dismiss()
-            val result = snackbar.showSnackbar(
-                resources.getString(R.string.deleted, title.take(40)),
-                resources.getString(R.string.undo),
-                duration = SnackbarDuration.Long,
-            )
-            if (result == SnackbarResult.ActionPerformed) repository.edit(restore)
-        }
-    }
-
-    fun deleteTask(id: String) {
-        scope.launch {
-            var gone: IndexedValue<Task>? = null
-            repository.edit { data ->
-                gone = data.tasks.withIndex().firstOrNull { it.value.id == id }
-                data.deleteTask(id)
-            }
-            gone?.let { (index, task) -> deleted(task.title) { it.restoreTask(task, index) } }
-        }
-    }
-
-    fun deleteGoal(id: String) {
-        scope.launch {
-            var gone: IndexedValue<Goal>? = null
-            repository.edit { data ->
-                gone = data.goals.withIndex().firstOrNull { it.value.id == id }
-                data.deleteGoal(id)
-            }
-            gone?.let { (index, goal) -> deleted(goal.title) { it.restoreGoal(goal, index) } }
-        }
-    }
-
-    @Composable
-    fun TaskRow(task: TaskItem, later: Boolean) = CheckRow(
-        title = task.title,
-        done = task.done,
-        starred = task.important,
-        onToggle = { done -> edit { it.setTaskDone(task.id, done, LocalDate.now()) } },
-        onRename = { title -> edit { it.renameTask(task.id, title) } },
-        onDelete = { deleteTask(task.id) },
-        actions = buildList {
-            add(
-                stringResource(if (task.important) R.string.unmark_important else R.string.mark_important) to
-                    { edit { it.setImportant(task.id, !task.important) } },
-            )
-            if (later) {
-                add(stringResource(R.string.move_today) to { edit { it.planTask(task.id, LocalDate.now()) } })
-            } else if (!task.done) {
-                add(
-                    stringResource(R.string.move_tomorrow) to
-                        { edit { it.planTask(task.id, LocalDate.now().plusDays(1)) } },
-                )
-            }
-        },
-    ) {
-        if (task.carriedOver && !task.done) Note(stringResource(R.string.carried_over))
-    }
-
-    LazyColumn(
-        modifier.fillMaxSize(),
-        state = list,
-        contentPadding = padding,
-        verticalArrangement = Arrangement.spacedBy(Space.m),
-    ) {
-        item(key = "header") { Header(now, day.refreshing) { scope.launch { repository.refresh() } } }
-        item(key = "usage") {
-            if (day.usage?.accessGranted == false) AccessPane() else UsageStrip(day.usage, day.settings)
-        }
-        if (!widgetPlaced) {
-            item(key = "widget") { QuietButton(stringResource(R.string.add_widget), { requestWidget(context) }) }
-        }
-        item(key = "tasks") {
-            LaunchedEffect(quickAdd) {
-                if (quickAdd) {
-                    taskField.requestFocus()
-                    onQuickAddShown()
-                }
-            }
-            Pane {
-                PaneTitle(stringResource(R.string.todo)) { DoneCount(day.tasks.count { it.done }, day.tasks.size) }
-                AddTask(taskField) { title, tomorrow, important ->
-                    edit { it.addTask(title, LocalDate.now(), tomorrow, important) }
-                }
-                if (day.tasks.isEmpty()) Reading(stringResource(R.string.app_no_tasks), Modifier.padding(top = Space.m))
-                for (task in day.tasks) key(task.id) { TaskRow(task, later = false) }
-            }
-        }
-        if (day.tomorrow.isNotEmpty()) {
-            item(key = "tomorrow") {
-                Pane {
-                    PaneTitle(stringResource(R.string.tomorrow))
-                    for (task in day.tomorrow) key(task.id) { TaskRow(task, later = true) }
-                }
-            }
-        }
-        item(key = "goals") {
-            Pane {
-                PaneTitle(stringResource(R.string.goals)) { DoneCount(day.goals.count { it.done }, day.goals.size) }
-                AddLine(R.string.new_goal) { title -> edit { it.addGoal(title) } }
-                if (day.goals.isEmpty()) Reading(stringResource(R.string.app_no_goals), Modifier.padding(top = Space.m))
-                for (goal in day.goals) key(goal.id) {
-                    CheckRow(
-                        title = goal.title,
-                        done = goal.done,
-                        onToggle = { done -> edit { it.setGoalDone(goal.id, done, LocalDate.now()) } },
-                        onRename = { title -> edit { it.renameGoal(goal.id, title) } },
-                        onDelete = { deleteGoal(goal.id) },
-                    ) { WeekDots(goal) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Header(now: LocalDateTime, refreshing: Boolean, onRefresh: () -> Unit) {
-    val locale = LocalConfiguration.current.locales[0]
-    val left = Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay())
-    val date = now.format(DateTimeFormatter.ofPattern("d MMMM", locale))
-    Box(Modifier.fillMaxWidth().height(196.dp)) {
-        DayArc(now.toLocalTime(), Modifier.fillMaxWidth().height(128.dp))
-        Row(
-            Modifier.align(Alignment.BottomStart).padding(start = Space.xs),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    now.dayOfWeek.getDisplayName(TextStyle.FULL, locale),
-                    Modifier.semantics { heading() },
-                    style = Type.day,
-                    color = Day.colors.ink,
-                )
-                Text(
-                    stringResource(R.string.day_left, date, formatDuration(left.toMillis())),
-                    style = Type.reading,
-                    color = Day.colors.ink,
-                )
-            }
-            GlassIconButton(
-                R.drawable.ic_refresh,
-                stringResource(if (refreshing) R.string.refreshing else R.string.refresh),
-                onRefresh,
-                enabled = !refreshing,
-            )
-        }
-    }
-}
-
-@Composable
-private fun UsageStrip(usage: UsageSnapshot?, settings: Settings) {
+fun UsageStrip(usage: UsageSnapshot?, settings: Settings) {
     val context = LocalContext.current
     val size = { bytes: Long -> Formatter.formatShortFileSize(context, bytes) }
     Pane {
@@ -263,7 +78,7 @@ private fun UsageStrip(usage: UsageSnapshot?, settings: Settings) {
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.Stat(
+private fun RowScope.Stat(
     label: Int,
     value: Long?,
     limit: Long?,
@@ -308,12 +123,12 @@ fun AccessPane() {
 }
 
 @Composable
-private fun DoneCount(done: Int, all: Int) {
+fun DoneCount(done: Int, all: Int) {
     if (all > 0) Text(stringResource(R.string.count_done, done, all), style = Type.label, color = Day.colors.inkMuted)
 }
 
 @Composable
-private fun AddTask(focus: FocusRequester, onAdd: (title: String, tomorrow: Boolean, important: Boolean) -> Unit) {
+fun AddTask(focus: FocusRequester, onAdd: (title: String, tomorrow: Boolean, important: Boolean) -> Unit) {
     var tomorrow by rememberSaveable { mutableStateOf(false) }
     var important by rememberSaveable { mutableStateOf(false) }
     AddLine(
@@ -334,7 +149,7 @@ private fun AddTask(focus: FocusRequester, onAdd: (title: String, tomorrow: Bool
 
 /** A text field that adds what was typed. [extras] show only while something is typed. */
 @Composable
-private fun AddLine(
+fun AddLine(
     label: Int,
     focus: FocusRequester = remember { FocusRequester() },
     extras: @Composable () -> Unit = {},
@@ -358,7 +173,7 @@ private fun AddLine(
 }
 
 @Composable
-private fun CheckRow(
+fun CheckRow(
     title: String,
     done: Boolean,
     onToggle: (Boolean) -> Unit,
@@ -426,7 +241,7 @@ private fun CheckRow(
 }
 
 @Composable
-private fun RenameDialog(title: String, onRename: (String) -> Unit, onClose: () -> Unit) {
+fun RenameDialog(title: String, onRename: (String) -> Unit, onClose: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(title) }
     fun save() {
         onRename(text)
@@ -446,7 +261,7 @@ private fun RenameDialog(title: String, onRename: (String) -> Unit, onClose: () 
 
 /** The last seven days of a goal, today on the right, and the streak once there is one. */
 @Composable
-private fun WeekDots(goal: GoalItem) {
+fun WeekDots(goal: GoalItem) {
     val spoken = stringResource(R.string.week_done, goal.week.count { it })
     Row(
         Modifier.padding(top = Space.xs),

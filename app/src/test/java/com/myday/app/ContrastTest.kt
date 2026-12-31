@@ -5,6 +5,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.test.core.app.ApplicationProvider
+import com.myday.app.design.GlassSteps
+import com.myday.app.design.atGlass
 import com.myday.app.design.skyAt
 import java.time.LocalTime
 import org.junit.Assert.assertTrue
@@ -37,9 +39,9 @@ class ContrastTest {
             val ink = color(R.color.ink)
             val muted = color(R.color.ink_muted)
             val accent = color(R.color.accent)
-            for (hour in 0..23) for (sky in skyAt(LocalTime.of(hour, 0), night).all) {
-                val where = "night=$night hour=$hour"
-                val pane = color(R.color.glass_fill).compositeOver(sky)
+            for (hour in 0..23) for (sky in skyAt(LocalTime.of(hour, 0), night).all) for (step in GlassSteps.indices) {
+                val where = "night=$night hour=$hour glass=$step"
+                val pane = color(R.color.glass_fill).atGlass(step, color(R.color.menu)).compositeOver(sky)
                 val tile = color(R.color.tile_fill).compositeOver(pane)
                 need("$where ink on sky", ink, sky, 4.5f)
                 for (surface in listOf(pane, tile)) {
@@ -50,6 +52,10 @@ class ContrastTest {
                 // These two are only ever drawn straight on a pane.
                 need("$where alert", color(R.color.alert), pane, 4.5f)
                 need("$where bar", color(R.color.bar), pane, 3f)
+                // Day numbers on the calendar's strong steps, and on its faint one.
+                val bar = color(R.color.bar)
+                need("$where calendar strong", color(R.color.on_accent), bar.copy(alpha = 0.85f).compositeOver(pane), 4.5f)
+                need("$where calendar faint", ink, bar.copy(alpha = 0.25f).compositeOver(pane), 4.5f)
             }
             need("night=$night button", color(R.color.on_accent), accent, 4.5f)
             // Frosted widget glass over the worst wallpapers: pure black and pure white.

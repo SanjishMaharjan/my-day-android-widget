@@ -24,6 +24,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,18 +36,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.painterResource
@@ -59,13 +69,29 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /** A sheet of glass: see-through fill, with an edge that catches light at the top. */
 @Composable
 fun Modifier.glass(shape: androidx.compose.ui.graphics.Shape = Shape.pane): Modifier = this
+    .glassShadow(shape, Day.colors.shadow)
     .clip(shape)
     .background(Day.colors.glassFill)
     .border(1.dp, Brush.verticalGradient(listOf(Day.colors.glassEdgeTop, Day.colors.glassEdgeBottom)), shape)
+
+/** A soft shadow around the glass only. Drawn normally it would show through and dirty the pane. */
+private fun Modifier.glassShadow(shape: androidx.compose.ui.graphics.Shape, color: Color): Modifier = drawWithCache {
+    val outline = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        this.color = color.copy(alpha = 1f).toArgb()
+        setShadowLayer(14.dp.toPx(), 0f, 4.dp.toPx(), color.toArgb())
+    }
+    onDrawBehind {
+        clipPath(outline, ClipOp.Difference) {
+            drawIntoCanvas { it.nativeCanvas.drawPath(outline.asAndroidPath(), paint) }
+        }
+    }
+}
 
 /** Draws the content and keeps a copy in [layer] for glass floating above it. */
 fun Modifier.glassSource(layer: GraphicsLayer): Modifier = drawWithContent {
@@ -191,6 +217,9 @@ fun ToggleChip(text: String, on: Boolean, onChange: (Boolean) -> Unit) = Text(
     color = if (on) Day.colors.onAccent else Day.colors.ink,
 )
 
+/** Lets a short label shrink before it is cut off, for narrow phones and large text. */
+val OneLine = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = Type.label.fontSize, stepSize = 0.5.sp)
+
 /** One choice out of a few, all in view. */
 @Composable
 fun <T> Choice(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
@@ -212,6 +241,7 @@ fun <T> Choice(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Uni
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                autoSize = OneLine,
             )
         }
     }

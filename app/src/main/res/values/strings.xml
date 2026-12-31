@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">My Day</string>
-    <string name="widget_description">Data use, screen time, to-dos and daily goals</string>
+    <string name="widget_description">Your whole day: data use, screen time, to-dos, habits, goals and focus</string>
 
     <string name="tab_today">Today</string>
     <string name="tab_usage">Usage</string>
@@ -75,7 +75,6 @@
     <string name="limits_help">My Day shows what is left and marks the number when you go over. It does not block anything.</string>
     <string name="limit_warnings">Limit warnings</string>
     <string name="limit_warnings_help">A notification at 80% of a limit and again when you reach it. Checked about every 15 minutes.</string>
-    <string name="warnings_blocked">Notifications are turned off for My Day, so warnings cannot appear.</string>
     <string name="notification_settings">Open notification settings</string>
     <string name="warnings_need_limit">Set a limit above to get warnings.</string>
     <string name="warning_near">%1$s: %2$s left today</string>
@@ -86,9 +85,232 @@
     <string name="raise">Raise %1$s limit</string>
     <string name="widget_glass">Widget glass</string>
     <string name="widget_glass_help">Choose a more solid glass if the widget is hard to read on your wallpaper.</string>
-    <string name="glass_clear">Clear</string>
-    <string name="glass_frosted">Frosted</string>
-    <string name="glass_solid">Solid</string>
+    <string name="glass_clear">Clearer</string>
+    <string name="glass_solid">More solid</string>
     <string name="privacy">Privacy</string>
-    <string name="privacy_body">Everything is stored on this phone. My Day has no internet permission and is left out of backups.</string>
+    <string name="privacy_body">Everything is stored on this phone. My Day has no internet permission, no account and no tracking, and it is left out of backups.</string>
+    <string name="tab_focus">Focus</string>
+    <string name="tab_reports">Reports</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="earlier">Earlier</string>
+    <string name="later">Later</string>
+    <string name="start">Start</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="stop">Stop</string>
+    <string name="reset">Reset</string>
+    <string name="done">Done</string>
+    <string name="not_done">Not done</string>
+    <string name="percent">%1$d%%</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="show_more">Show more</string>
+    <string name="this_week">This week</string>
+    <string name="history">History</string>
+    <string name="tasks">Tasks</string>
+    <string name="habits">Habits</string>
+    <string name="focus_time">Focus time</string>
+    <plurals name="minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+
+    <!-- Today -->
+    <string name="overview">So far today</string>
+    <string name="score_value">Score %1$d</string>
+    <string name="score_spoken">Productivity score %1$d of 100. Open reports</string>
+    <string name="quick_task">Task</string>
+    <string name="quick_habit">Habit</string>
+    <string name="quick_goal">Goal</string>
+    <string name="quick_focus">Focus</string>
+    <string name="focus_on_this">Focus on this</string>
+
+    <!-- Habits -->
+    <string name="app_no_habits">No habits for today. A habit can have its own days, a count or a time, and a reminder.</string>
+    <string name="habits_empty">A habit is something you want to keep doing: every day, on set days, or a few times a week.</string>
+    <string name="all_habits">All habits</string>
+    <string name="new_habit">New habit</string>
+    <string name="edit_habit">Edit habit</string>
+    <string name="save_habit">Save habit</string>
+    <string name="delete_habit">Delete habit</string>
+    <string name="archive">Archive</string>
+    <string name="unarchive">Bring back from archive</string>
+    <string name="archived">Archived</string>
+    <string name="archive_help">Archiving hides a habit and keeps its history. Deleting removes both.</string>
+    <string name="habit_what">What</string>
+    <string name="habit_when">When</string>
+    <string name="habit_name">Name of the habit</string>
+    <string name="habit_incomplete">Give the habit a name, and at least one day.</string>
+    <string name="kind_yes_no">Yes or no</string>
+    <string name="kind_count">Count</string>
+    <string name="kind_minutes">Minutes</string>
+    <string name="daily_target">Daily target</string>
+    <string name="every_day">Every day</string>
+    <string name="set_days">Set days</string>
+    <string name="weekly">Weekly</string>
+    <string name="on_any_days">On any days</string>
+    <string name="pick_a_day">Choose at least one day.</string>
+    <string name="remind_me">Remind me</string>
+    <string name="reminder_time">Reminder time</string>
+    <string name="reminder_at">reminder at %1$s</string>
+    <string name="more_of">More %1$s</string>
+    <string name="less_of">Less %1$s</string>
+    <string name="count_today">%1$d/%2$d today</string>
+    <string name="minutes_done">%1$d/%2$d min</string>
+    <string name="week_progress">%1$d of %2$d this week</string>
+    <plurals name="days_a_week">
+        <item quantity="one">%d day a week</item>
+        <item quantity="other">%d days a week</item>
+    </plurals>
+    <plurals name="times_a_day">
+        <item quantity="one">%d time a day</item>
+        <item quantity="other">%d times a day</item>
+    </plurals>
+    <plurals name="minutes_a_day">
+        <item quantity="one">%d minute a day</item>
+        <item quantity="other">%d minutes a day</item>
+    </plurals>
+    <plurals name="streak_planned">
+        <item quantity="one">%d planned day in a row</item>
+        <item quantity="other">%d planned days in a row</item>
+    </plurals>
+    <plurals name="streak_weeks">
+        <item quantity="one">%d week in a row</item>
+        <item quantity="other">%d weeks in a row</item>
+    </plurals>
+    <string name="current_streak">Current streak</string>
+    <string name="longest_streak">Longest streak</string>
+    <string name="days_done">Days done</string>
+    <string name="last_30_days">Last 30 days</string>
+    <string name="streak_help_daily">A streak counts days in a row. Today does not break it until it is over.</string>
+    <string name="streak_help_weekdays">Only the days you chose count. Rest days never break a streak.</string>
+    <string name="streak_help_weekly">A streak counts weeks in which you reached your number of days.</string>
+    <string name="calendar_help">Tap a day to correct it.</string>
+    <string name="rest_day">Rest day</string>
+    <string name="no_history">Nothing done yet.</string>
+
+    <!-- Focus -->
+    <string name="phase_focus">Focus</string>
+    <string name="phase_short_break">Short break</string>
+    <string name="phase_long_break">Long break</string>
+    <string name="paused">Paused</string>
+    <string name="paused_left">Paused, %1$s left</string>
+    <string name="time_left">%1$s left</string>
+    <string name="focused_today">%1$s focused today</string>
+    <string name="stop_help">Stop keeps the time so far. Reset does not.</string>
+    <string name="next_session">Next session</string>
+    <string name="length">Length</string>
+    <string name="working_on">Working on</string>
+    <string name="no_task">No task</string>
+    <plurals name="until_long_break">
+        <item quantity="one">%d session until the long break</item>
+        <item quantity="other">%d sessions until the long break</item>
+    </plurals>
+    <string name="no_sessions">Your focus sessions will be listed here.</string>
+    <string name="interrupted">%1$s, stopped early (of %2$s)</string>
+    <string name="delete_session">Delete the session from %1$s</string>
+    <string name="phase_finished">%1$s finished</string>
+    <string name="next_up">Next: %1$s, %2$s</string>
+    <string name="next_started">%1$s started, %2$s</string>
+
+    <!-- Reports -->
+    <string name="week">Week</string>
+    <string name="month">Month</string>
+    <string name="score">Score</string>
+    <string name="tasks_done">Tasks done</string>
+    <string name="habits_done">Habits done</string>
+    <string name="average_score">Average score</string>
+    <string name="average_screen">Screen time a day</string>
+    <string name="today_so_far">Today so far</string>
+    <string name="week_summary">Week summary</string>
+    <string name="month_summary">Month summary</string>
+    <string name="most_used">Most used apps</string>
+    <string name="no_apps_span">No app use on record for this time.</string>
+    <string name="report_empty">No record for this time. Reports begin on the day you started using this version of My Day.</string>
+    <string name="no_comparison">Nothing to compare with yet</string>
+    <string name="same_week">Same as the week before</string>
+    <string name="same_month">Same as the month before</string>
+    <string name="more_week">%1$d%% more than the week before</string>
+    <string name="more_month">%1$d%% more than the month before</string>
+    <string name="less_week">%1$d%% less than the week before</string>
+    <string name="less_month">%1$d%% less than the month before</string>
+    <string name="compare_help">Compared by average day. Today and days without a record are left out.</string>
+    <string name="calendar_pick">Tap a day to see its value.</string>
+    <string name="low">Low</string>
+    <string name="high">High</string>
+    <string name="score_how">How the score works</string>
+    <string name="score_body">Each part is the share you finished that day. The score is their weighted average, from 0 to 100. A part with nothing planned is left out, and the others share its weight.</string>
+    <string name="not_counted">Not counted</string>
+    <string name="weight">Weight %1$d</string>
+    <string name="score_example">For %1$s this gives %2$d.</string>
+    <string name="score_focus_note">Focus counts once you set a daily focus target in Settings. Days without a record have no score, not a zero.</string>
+
+    <!-- Usage -->
+    <string name="top_apps_on">Most used on %1$s</string>
+    <string name="about_usage">About these numbers</string>
+    <string name="about_usage_body">Android keeps the detail of app use for only a few days, and My Day cannot read further back. It keeps what it reads each day, so your own record grows from now on. A day that Android has forgotten says “No record”.</string>
+    <string name="screen_time_week">Screen time, last 7 days</string>
+
+    <!-- Settings -->
+    <string name="appearance">Appearance</string>
+    <string name="theme_system">Phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="app_glass">Glass in the app</string>
+    <string name="targets">Daily targets</string>
+    <string name="targets_help">What a full day looks like for you. The score measures against it.</string>
+    <string name="task_target">Tasks a day</string>
+    <string name="focus_target">Focus time a day</string>
+    <plurals name="tasks_count">
+        <item quantity="one">%d task</item>
+        <item quantity="other">%d tasks</item>
+    </plurals>
+    <string name="show_score">Productivity score</string>
+    <string name="show_score_help">Reports shows how it is worked out.</string>
+    <string name="focus_settings">Focus timer</string>
+    <string name="long_break_after">Before a long break</string>
+    <plurals name="sessions">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
+    <string name="auto_breaks">Start breaks by themselves</string>
+    <string name="focus_alerts">Session finished</string>
+    <string name="focus_alerts_help">A notification with sound when a session or break ends.</string>
+    <string name="focus_ongoing">Running timer</string>
+    <string name="focus_ongoing_help">Shows the time left among your notifications. My Day does not block other apps.</string>
+    <string name="habit_reminders">Habit reminders</string>
+    <string name="habit_reminders_help">Set the time for each habit when you edit it. Habits already done are not mentioned.</string>
+    <string name="reminder_body">Planned for today.</string>
+    <string name="mark_done">Done</string>
+    <string name="notifications_blocked">Notifications are turned off for My Day, so this cannot appear.</string>
+
+    <!-- Widgets -->
+    <string name="widgets">Widgets</string>
+    <string name="widget_dashboard">My Day</string>
+    <string name="widget_compact">Next up</string>
+    <string name="widget_focus">Focus timer</string>
+    <string name="widget_usage">Usage</string>
+    <string name="widget_compact_description">The next thing to do, ready to tick off</string>
+    <string name="widget_focus_description">Start, pause and stop the focus timer</string>
+    <string name="widget_usage_description">Screen time and data, today and this week</string>
+    <string name="add_named_widget">Add “%1$s”</string>
+    <string name="widget_by_hand">Long-press the home screen and choose Widgets, then My Day.</string>
+    <string name="widget_sections">Shown in the My Day widget</string>
+    <string name="nothing_planned">Nothing planned</string>
+    <string name="all_done">All done for today</string>
+
+    <!-- Data -->
+    <string name="export">Save a copy to a file</string>
+    <string name="restore">Restore from a file</string>
+    <string name="export_help">The file holds everything in My Day, unencrypted. Keep it somewhere private. You need it to move to a new phone, or before you uninstall My Day.</string>
+    <string name="export_done">Copy saved</string>
+    <string name="restore_ask">This replaces everything now in My Day with the contents of the file.</string>
+    <string name="replace">Replace</string>
+    <string name="restore_done">Restored</string>
+    <string name="clear_usage">Delete usage history</string>
+    <string name="clear_usage_ask">This deletes the kept screen time, data and app history. Android’s own records stay, so the last few days come back at the next refresh.</string>
+    <string name="delete_all">Delete all data</string>
+    <string name="delete_all_ask">This deletes your tasks, habits, goals, focus sessions, history and settings. It cannot be undone.</string>
+    <string name="data_deleted">Deleted</string>
+    <string name="data_failed">That did not work. Nothing was changed.</string>
 </resources>

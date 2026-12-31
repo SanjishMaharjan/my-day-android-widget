@@ -1,4 +1,4 @@
-package com.myday.app
+package com.myday.app.domain
 
 enum class ScreenEventType { ACTIVITY_RESUMED, ACTIVITY_PAUSED, SCREEN_ON, SCREEN_OFF }
 
@@ -45,11 +45,16 @@ fun screenTimeMillis(events: List<ScreenEvent>, from: Long, to: Long): Long {
 }
 
 /** Time in front per app, longest first. In split screen each app gets the full time. */
-fun appTimes(events: List<ScreenEvent>, from: Long, to: Long): List<Pair<String, Long>> =
-    events.filter { it.activity.isNotEmpty() }.map { it.app }.distinct()
-        .map { app -> app to screenTimeMillis(events.filter { it.activity.isEmpty() || it.app == app }, from, to) }
+fun appTimes(events: List<ScreenEvent>, from: Long, to: Long): List<Pair<String, Long>> {
+    val (screen, activities) = events.withIndex().partition { it.value.activity.isEmpty() }
+    return activities.groupBy { it.value.app }
+        .map { (app, own) ->
+            // Back in their original order, which also settles events at the same moment.
+            app to screenTimeMillis((screen + own).sortedBy { it.index }.map { it.value }, from, to)
+        }
         .filter { it.second > 0 }
         .sortedByDescending { it.second }
+}
 
 fun formatDuration(millis: Long): String {
     val minutes = millis / 60_000
@@ -58,4 +63,11 @@ fun formatDuration(millis: Long): String {
         minutes % 60 == 0L -> "${minutes / 60}h"
         else -> "${minutes / 60}h ${minutes % 60}m"
     }
+}
+
+/** Time left as 24:59, or 1:29:59 from an hour up. Rounded up, so a new timer shows its full time. */
+fun formatClock(millis: Long): String {
+    val seconds = (millis + 999) / 1000
+    val tail = "%02d:%02d".format(java.util.Locale.ROOT, seconds / 60 % 60, seconds % 60)
+    return if (seconds < 3600) tail else "${seconds / 3600}:$tail"
 }

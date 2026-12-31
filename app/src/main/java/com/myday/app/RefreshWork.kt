@@ -1,8 +1,6 @@
 package com.myday.app
 
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -12,14 +10,16 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import java.time.Duration
 import java.time.ZonedDateTime
-import kotlinx.coroutines.runBlocking
 
+/** WorkManager remembers this name between runs and app versions, so it must not change. */
 class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val repository = DayRepository(applicationContext)
-        repository.refresh()
+        val app = applicationContext.myDay
+        app.usage.refresh()
+        // Normally the alarm has done this already.
+        app.focus.settle()
         // The last widget may have been removed during this refresh; then nothing more should run.
-        if (repository.needsBackgroundRefresh()) {
+        if (app.needsBackgroundRefresh()) {
             RefreshWork.scheduleMidnight(applicationContext, ExistingWorkPolicy.KEEP)
         }
         return Result.success()
@@ -41,11 +41,11 @@ object RefreshWork {
     }
 
     /** Starts or stops to match what the user has switched on. */
-    suspend fun sync(context: Context) {
-        if (DayRepository(context).needsBackgroundRefresh()) start(context) else stop(context)
+    suspend fun sync(context: Context, app: AppContainer = context.myDay) {
+        if (app.needsBackgroundRefresh()) start(context) else stop(context)
     }
 
-    /** Redraws the widget soon after midnight rather than up to 15 minutes later. */
+    /** Redraws the widgets soon after midnight rather than up to 15 minutes later. */
     fun scheduleMidnight(context: Context, policy: ExistingWorkPolicy) {
         WorkManager.getInstance(context).enqueueUniqueWork(
             MIDNIGHT,
@@ -65,13 +65,4 @@ object RefreshWork {
 
     fun untilMidnight(now: ZonedDateTime): Duration =
         Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay(now.zone)).plusSeconds(5)
-}
-
-class ClockChangeReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_TIME_CHANGED && intent.action != Intent.ACTION_TIMEZONE_CHANGED) return
-        if (!runBlocking { DayRepository(context).needsBackgroundRefresh() }) return
-        RefreshWork.scheduleMidnight(context, ExistingWorkPolicy.REPLACE)
-        WorkManager.getInstance(context).enqueue(OneTimeWorkRequestBuilder<RefreshWorker>().build())
-    }
 }

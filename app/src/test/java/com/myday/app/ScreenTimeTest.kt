@@ -1,9 +1,10 @@
 package com.myday.app
 
-import com.myday.app.ScreenEventType.ACTIVITY_PAUSED
-import com.myday.app.ScreenEventType.ACTIVITY_RESUMED
-import com.myday.app.ScreenEventType.SCREEN_OFF
-import com.myday.app.ScreenEventType.SCREEN_ON
+import com.myday.app.domain.ScreenEventType.ACTIVITY_PAUSED
+import com.myday.app.domain.ScreenEventType.ACTIVITY_RESUMED
+import com.myday.app.domain.ScreenEventType.SCREEN_OFF
+import com.myday.app.domain.ScreenEventType.SCREEN_ON
+import com.myday.app.domain.*
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -7,8 +7,17 @@
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
-    <!-- Limit warnings. Asked for only when the user turns them on. -->
+    <!-- Limit warnings, habit reminders and the focus timer. Asked for only when one of them is used. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Ends a focus session on the minute, also while the phone sleeps. Neither shows a pop-up. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+
+    <!-- Sets the timer and the reminders again after a restart, which clears all alarms. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- No INTERNET permission: the app cannot send anything off the device. -->
 
@@ -21,6 +30,7 @@
     </queries>
 
     <application
+        android:name=".MyDayApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
@@ -42,7 +52,7 @@
         <receiver
             android:name=".MyDayWidgetReceiver"
             android:exported="true"
-            android:label="@string/app_name">
+            android:label="@string/widget_dashboard">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -51,13 +61,56 @@
                 android:resource="@xml/my_day_widget_info" />
         </receiver>
 
-        <!-- "Today" moves when the clock or time zone changes. -->
+        <receiver
+            android:name=".CompactWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_compact">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/compact_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".FocusWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_focus">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/focus_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".UsageWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_usage">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/usage_widget_info" />
+        </receiver>
+
+        <!-- My Day's own alarms and notification buttons. -->
+        <receiver
+            android:name=".SignalReceiver"
+            android:exported="false" />
+
+        <!-- "Today" moves when the clock or time zone changes, and a restart clears all alarms. -->
         <receiver
             android:name=".ClockChangeReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
     </application>

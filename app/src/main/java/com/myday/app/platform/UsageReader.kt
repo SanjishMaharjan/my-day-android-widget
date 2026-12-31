@@ -1,4 +1,4 @@
-package com.myday.app
+package com.myday.app.platform
 
 import android.app.AppOpsManager
 import android.app.usage.NetworkStatsManager
@@ -6,24 +6,24 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.pm.PackageManager
-import android.graphics.drawable.Drawable
 import android.net.ConnectivityManager
 import android.os.Process
 import android.util.Log
+import com.myday.app.data.DayReading
+import com.myday.app.data.UsageSource
+import com.myday.app.domain.AppUsage
+import com.myday.app.domain.DailyUsage
+import com.myday.app.domain.ScreenEvent
+import com.myday.app.domain.ScreenEventType
+import com.myday.app.domain.appTimes
+import com.myday.app.domain.screenTimeMillis
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 
-data class DayUsage(val date: LocalDate, val mobileBytes: Long?, val wifiBytes: Long?, val screenMillis: Long?)
+class UsageReader(private val context: Context) : UsageSource {
 
-data class AppUsage(val name: String, val icon: Drawable, val millis: Long)
-
-data class WeekUsage(val days: List<DayUsage>, val topApps: List<AppUsage>)
-
-/** Reads today's counters from the device. Blocking: call it off the main thread. */
-class UsageReader(private val context: Context) {
-
-    fun hasAccess(): Boolean {
+    override fun hasAccess(): Boolean {
         val mode = context.getSystemService(AppOpsManager::class.java).unsafeCheckOpNoThrow(
             AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName,
         )
@@ -35,19 +35,31 @@ class UsageReader(private val context: Context) {
         }
     }
 
-    fun read(): UsageSnapshot {
+    override fun read(days: List<LocalDate>): List<DayReading> {
+        if (days.isEmpty() || !hasAccess()) return emptyList()
+        val zone = ZoneId.systemDefault()
         val now = System.currentTimeMillis()
         val today = LocalDate.now()
-        val start = today.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val granted = hasAccess()
-        return UsageSnapshot(
-            day = today.toEpochDay(),
-            takenAtMillis = now,
-            accessGranted = granted,
-            mobileBytes = if (granted) attempt { bytes(ConnectivityManager.TYPE_MOBILE, start, now) } else null,
-            wifiBytes = if (granted) attempt { bytes(ConnectivityManager.TYPE_WIFI, start, now) } else null,
-            screenMillis = if (granted) attempt { screenTime(start, now) } else null,
-        )
+        fun startOf(day: LocalDate) = day.atStartOfDay(zone).toInstant().toEpochMilli()
+
+        val events = attempt { events(startOf(days.min()) - LOOK_BACK_MILLIS, now) }
+        // Android keeps events for only a few days. A day it has forgotten is unknown, not zero.
+        val known = events?.firstOrNull()?.timeMillis ?: Long.MAX_VALUE
+        return days.map { day ->
+            val start = startOf(day)
+            val end = minOf(startOf(day.plusDays(1)), now)
+            val screen = events?.takeIf { day == today || known < end }
+            DayReading(
+                DailyUsage(
+                    day = day.toEpochDay(),
+                    takenAtMillis = now,
+                    mobileBytes = attempt { bytes(ConnectivityManager.TYPE_MOBILE, start, end) },
+                    wifiBytes = attempt { bytes(ConnectivityManager.TYPE_WIFI, start, end) },
+                    screenMillis = screen?.let { screenTimeMillis(it, start, end) },
+                ),
+                screen?.let { apps(it, day, start, end) }.orEmpty(),
+            )
+        }
     }
 
     // The legacy TYPE_ constants are still what NetworkStatsManager takes. A null subscriber means
@@ -56,9 +68,6 @@ class UsageReader(private val context: Context) {
         (context.getSystemService(Context.NETWORK_STATS_SERVICE) as NetworkStatsManager)
             .querySummaryForDevice(networkType, null, start, end)
             ?.let { it.rxBytes + it.txBytes }
-
-    private fun screenTime(start: Long, end: Long): Long? =
-        events(start - LOOK_BACK_MILLIS, end)?.let { screenTimeMillis(it, start, end) }
 
     // Null while the phone is still locked after a restart.
     private fun events(start: Long, end: Long): List<ScreenEvent>? {
@@ -82,41 +91,15 @@ class UsageReader(private val context: Context) {
         return events
     }
 
-    /** The last seven days and today's most used apps, or null without Usage Access. */
-    fun readWeek(): WeekUsage? {
-        if (!hasAccess()) return null
-        val zone = ZoneId.systemDefault()
-        val now = System.currentTimeMillis()
-        val today = LocalDate.now()
-        fun startOf(day: LocalDate) = day.atStartOfDay(zone).toInstant().toEpochMilli()
-
-        val events = attempt { events(startOf(today.minusDays(6)) - LOOK_BACK_MILLIS, now) }.orEmpty()
-        // Android keeps events for only a few days. A day it has forgotten is unknown, not zero.
-        val known = events.firstOrNull()?.timeMillis ?: Long.MAX_VALUE
-        val days = (6L downTo 0L).map { back ->
-            val day = today.minusDays(back)
-            val start = startOf(day)
-            val end = minOf(startOf(day.plusDays(1)), now)
-            DayUsage(
-                date = day,
-                mobileBytes = attempt { bytes(ConnectivityManager.TYPE_MOBILE, start, end) },
-                wifiBytes = attempt { bytes(ConnectivityManager.TYPE_WIFI, start, end) },
-                screenMillis = if (known < end) screenTimeMillis(events, start, end) else null,
-            )
-        }
-        return WeekUsage(days, topApps(events, startOf(today), now))
-    }
-
-    private fun topApps(events: List<ScreenEvent>, start: Long, end: Long): List<AppUsage> {
+    private fun apps(events: List<ScreenEvent>, day: LocalDate, start: Long, end: Long): List<AppUsage> {
         val packages = context.packageManager
         return appTimes(events, start, end)
             // Leaves out the home screen and system parts, which cannot be opened like an app.
             .filter { (app, _) -> packages.getLaunchIntentForPackage(app) != null }
-            .take(5)
             .mapNotNull { (app, millis) ->
                 attempt {
-                    val info = packages.getApplicationInfo(app, 0)
-                    AppUsage(packages.getApplicationLabel(info).toString(), packages.getApplicationIcon(info), millis)
+                    val name = packages.getApplicationLabel(packages.getApplicationInfo(app, 0)).toString()
+                    AppUsage(day.toEpochDay(), app, name, millis)
                 }
             }
     }

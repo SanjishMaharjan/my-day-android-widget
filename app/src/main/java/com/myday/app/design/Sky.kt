@@ -47,12 +47,15 @@ private fun arcPoint(fraction: Float, width: Float, height: Float): Offset {
 
 /** The day as the sun's path: the bright part is over, the faint part is still to come. */
 @Composable
-fun DayArc(time: LocalTime, modifier: Modifier = Modifier) {
+fun DayArc(time: LocalTime, modifier: Modifier = Modifier) = SunArc(time.toSecondOfDay() / 86_400f, modifier)
+
+/** The same path for any stretch of time: the focus timer uses it for a session. */
+@Composable
+fun SunArc(fraction: Float, modifier: Modifier = Modifier) {
     val sun = Day.colors.sun
     val passed = Day.colors.ink
     val ahead = Day.colors.track
     Canvas(modifier) {
-        val fraction = time.toSecondOfDay() / 86_400f
         val inset = 14f * density
         fun point(f: Float) =
             arcPoint(f, size.width - 2 * inset, size.height - 2 * inset) + Offset(inset, inset)

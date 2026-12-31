@@ -4,4 +4,6 @@
     <drawable name="widget_solid">@drawable/widget_solid_night</drawable>
     <drawable name="widget_tile">@drawable/widget_tile_night</drawable>
     <drawable name="widget_alert">@drawable/widget_alert_night</drawable>
+    <drawable name="widget_light">@drawable/widget_light_night</drawable>
+    <drawable name="widget_dense">@drawable/widget_dense_night</drawable>
 </resources>

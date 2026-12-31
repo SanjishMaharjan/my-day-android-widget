@@ -13,4 +13,7 @@
     <color name="tile_fill">#12FFFFFF</color>
     <color name="track">#38FFFFFF</color>
     <color name="bar">#FF6E9BFF</color>
+    <!-- Bars that are not the chosen one, and the lighter steps of the calendar. -->
+    <color name="bar_soft">#736E9BFF</color>
+    <color name="shadow">#59000820</color>
 </resources>
