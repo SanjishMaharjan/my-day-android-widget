@@ -54,6 +54,7 @@ import androidx.glance.unit.ColorProvider
 import com.myday.app.MainActivity
 import com.myday.app.R
 import com.myday.app.SignalReceiver
+import com.myday.app.SpeakTaskActivity
 import com.myday.app.Tab
 import com.myday.app.domain.DayView
 import com.myday.app.domain.Moment
@@ -230,6 +231,9 @@ internal fun addTask(): Action = actionStartActivity<MainActivity>(
     actionParametersOf(ActionParameters.Key<Boolean>(MainActivity.EXTRA_ADD_TASK) to true),
 )
 
+/** Opens a small window that listens at once. A task can be typed there as well. */
+internal fun speakTask(): Action = actionStartActivity<SpeakTaskActivity>()
+
 /** The day the numbers belong to, so a widget waiting for its midnight refresh never lies. */
 @Composable
 internal fun WidgetHeader(day: DayView, wide: Boolean, tab: Tab = Tab.TODAY, add: Boolean = true) {
@@ -251,15 +255,18 @@ internal fun WidgetHeader(day: DayView, wide: Boolean, tab: Tab = Tab.TODAY, add
                 if (status != null) WidgetText(status, 12, color = R.color.ink_muted)
             }
         }
-        if (add) IconButton(R.drawable.ic_add, R.string.add_task, addTask(), narrow = !wide)
-        IconButton(R.drawable.ic_refresh, R.string.refresh, actionRunCallback<RefreshAction>(), narrow = !wide)
+        val width = if (!wide) 32.dp else if (add) 37.dp else 44.dp
+        if (add) IconButton(R.drawable.ic_mic, R.string.speak_task, speakTask(), width)
+        // There is no room for both in a narrow widget.
+        if (add && wide) IconButton(R.drawable.ic_add, R.string.add_task, addTask(), width)
+        IconButton(R.drawable.ic_refresh, R.string.refresh, actionRunCallback<RefreshAction>(), width)
     }
 }
 
 @Composable
-internal fun IconButton(icon: Int, description: Int, onClick: Action, narrow: Boolean = false) {
+internal fun IconButton(icon: Int, description: Int, onClick: Action, width: Dp = 44.dp) {
     Box(
-        GlanceModifier.size(width = if (narrow) 32.dp else 44.dp, height = 40.dp).cornerRadius(20.dp).clickable(onClick),
+        GlanceModifier.size(width = width, height = 40.dp).cornerRadius(20.dp).clickable(onClick),
         contentAlignment = Alignment.Center,
     ) {
         Image(

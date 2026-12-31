@@ -70,14 +70,15 @@ private fun Compact(day: DayView) {
                         GlanceModifier.defaultWeight().padding(start = 8.dp).clickable(openApp()),
                         color = R.color.ink_muted,
                     )
-                    IconButton(R.drawable.ic_add, R.string.add_task, addTask())
+                    // Its window takes typing too, so one button is enough where there is little room.
+                    IconButton(R.drawable.ic_mic, R.string.speak_task, speakTask())
                 }
             }
         } else {
             Row(GlanceModifier.fillMaxWidth().fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
                 Box(GlanceModifier.defaultWeight()) { NextUp(day, lines = 1, star = wide) }
                 if (wide) {
-                    IconButton(R.drawable.ic_add, R.string.add_task, addTask())
+                    IconButton(R.drawable.ic_mic, R.string.speak_task, speakTask())
                 }
             }
         }

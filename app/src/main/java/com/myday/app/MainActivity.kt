@@ -62,7 +62,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
@@ -82,7 +81,6 @@ import com.myday.app.design.SkyBackdrop
 import com.myday.app.design.Space
 import com.myday.app.design.Type
 import com.myday.app.design.floatingGlass
-import com.myday.app.design.glassSource
 import com.myday.app.design.skyAt
 import com.myday.app.domain.Settings
 import com.myday.app.ui.DayViewModel
@@ -105,7 +103,10 @@ import com.myday.app.ui.UsageScreen
 import com.myday.app.ui.UsageViewModel
 import com.myday.app.ui.myDayViewModel
 import java.time.LocalDateTime
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var quickAdd by mutableStateOf(false)
@@ -113,6 +114,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Opens the database and reads the day while the screen is still being set up.
+        myDay.run { scope.launch(Dispatchers.Default) { store.today.first() } }
         enableEdgeToEdge()
         if (savedInstanceState == null) follow(intent)
         setContent {
@@ -163,9 +166,11 @@ fun MyDayApp(
     val snackbar = remember { SnackbarHostState() }
 
     // Runs on opening the app and on coming back from Settings, so a new permission shows at once.
-    LifecycleResumeEffect(Unit) {
-        widgetPlaced = anyWidgetPlaced(context)
-        vm.act {
+    // It waits for the first screen, which it would only slow down.
+    val shown = day != null
+    LifecycleResumeEffect(shown) {
+        if (shown) vm.act {
+            widgetPlaced = anyWidgetPlaced(context)
             focus.recover()
             reminders.sync()
             RefreshWork.sync(context)
@@ -209,9 +214,7 @@ fun MyDayApp(
 
     MyDayTheme(settings.theme, settings.appGlass) {
         StatusBarIcons(dark = !Day.colors.dark)
-        val behind = rememberGraphicsLayer()
         val lists = Tab.entries.associateWith { key(it) { rememberLazyStaggeredGridState() } }
-        val list = lists.getValue(tab)
         val bars = WindowInsets.systemBars.asPaddingValues()
         val padding = PaddingValues(
             start = Space.l,
@@ -221,7 +224,7 @@ fun MyDayApp(
         )
 
         Box(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize().glassSource(behind)) {
+            Box(Modifier.fillMaxSize()) {
                 SkyBackdrop(skyAt(now.toLocalTime(), Day.colors.dark)) {
                     // Nothing is drawn until the data is there, rather than an empty day that fills up.
                     if (day != null) {
@@ -274,8 +277,7 @@ fun MyDayApp(
                 Row(
                     Modifier
                         .widthIn(max = 480.dp)
-                        // Reading the scroll position redraws the blur as the list moves.
-                        .floatingGlass(behind, Shape.control) { list.firstVisibleItemScrollOffset }
+                        .floatingGlass(Shape.control)
                         .padding(Space.xs)
                         .selectableGroup(),
                 ) {

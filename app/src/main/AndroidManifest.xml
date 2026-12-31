@@ -62,6 +62,16 @@
             </intent-filter>
         </activity>
 
+        <!-- The widgets' microphone. Apart from the app's own window, so closing it returns to the home screen. -->
+        <activity
+            android:name=".SpeakTaskActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/Theme.MyDay.Window"
+            android:windowSoftInputMode="adjustResize" />
+
         <receiver
             android:name=".MyDayWidgetReceiver"
             android:exported="true"

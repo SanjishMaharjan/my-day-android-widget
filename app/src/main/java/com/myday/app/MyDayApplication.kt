@@ -18,13 +18,10 @@ import com.myday.app.platform.Notifier
 import com.myday.app.platform.Reminders
 import com.myday.app.platform.UsageReader
 import com.myday.app.platform.phoneClock
-import com.myday.app.widget.CompactWidget
-import com.myday.app.widget.DashboardWidget
-import com.myday.app.widget.FocusWidget
-import com.myday.app.widget.UsageWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.withContext
 
 class MyDayApplication : Application() {
     val container by lazy { AppContainer(this) }
@@ -57,8 +54,8 @@ class AppContainer(
         anyWidgetPlaced(context) || store.settings().limitWarnings
 
     private suspend fun redrawWidgets() {
-        for (widget in listOf(DashboardWidget(), CompactWidget(), FocusWidget(), UsageWidget())) {
-            widget.updateAll(context)
+        withContext(Dispatchers.Default) {
+            for (receiver in widgetReceivers) if (isPlaced(context, receiver.key)) receiver.value().updateAll(context)
         }
     }
 }

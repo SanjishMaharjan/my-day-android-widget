@@ -1,0 +1,3 @@
+# Compiled when the app is installed, instead of while it is first used. The libraries bring their own lists.
+HSPLcom/myday/app/**->**(**)**
+Lcom/myday/app/**;

@@ -1,6 +1,6 @@
 package com.myday.app.design
 
-import android.os.Build
+import android.util.LruCache
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -29,36 +29,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.addOutline
-import androidx.compose.ui.graphics.asAndroidPath
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.layer.GraphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -68,8 +54,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.createBitmap
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /** A sheet of glass: see-through fill, with an edge that catches light at the top. */
 @Composable
@@ -79,51 +70,96 @@ fun Modifier.glass(shape: androidx.compose.ui.graphics.Shape = Shape.pane): Modi
     .background(Day.colors.glassFill)
     .border(1.dp, Brush.verticalGradient(listOf(Day.colors.glassEdgeTop, Day.colors.glassEdgeBottom)), shape)
 
-/** A soft shadow around the glass only. Drawn normally it would show through and dirty the pane. */
+/**
+ * A soft shadow around the glass only. Drawn normally it would show through and dirty the pane.
+ * Blurring it anew for every pane in every frame makes scrolling stutter, so it is painted once
+ * into a small picture whose straight middle parts are stretched to the size of the pane.
+ */
 private fun Modifier.glassShadow(shape: androidx.compose.ui.graphics.Shape, color: Color): Modifier = drawWithCache {
-    val outline = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
-    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-        this.color = color.copy(alpha = 1f).toArgb()
-        setShadowLayer(14.dp.toPx(), 0f, 4.dp.toPx(), color.toArgb())
-    }
+    val blur = 14.dp.toPx()
+    val radius = (shape.createOutline(size, layoutDirection, this) as? Outline.Rounded)
+        ?.roundRect?.topLeftCornerRadius?.x ?: 0f
+    val width = size.width.roundToInt()
+    val height = size.height.roundToInt()
+    if (width <= 0 || height <= 0) return@drawWithCache onDrawBehind { }
+    // From here inwards along an edge the shadow no longer changes.
+    val corner = ceil(radius + 2 * blur).toInt()
+    val key = ShadowKey(
+        minOf(width, 2 * corner + 1), minOf(height, 2 * corner + 1), radius, blur, 4.dp.toPx(), color.toArgb(),
+    )
+    val picture = shadows[key] ?: paintShadow(key).also { shadows.put(key, it) }
+    val columns = slices(key.width, width, corner, key.margin)
+    val rows = slices(key.height, height, corner, key.margin)
     onDrawBehind {
-        clipPath(outline, ClipOp.Difference) {
-            drawIntoCanvas { it.nativeCanvas.drawPath(outline.asAndroidPath(), paint) }
+        for (row in rows) for (column in columns) {
+            // The very middle is the pane itself and is empty in the picture.
+            if (row === rows[rows.size / 2] && column === columns[columns.size / 2] && rows.size * columns.size == 9) continue
+            drawImage(
+                picture,
+                srcOffset = IntOffset(column.from, row.from),
+                srcSize = IntSize(column.size, row.size),
+                dstOffset = IntOffset(column.to, row.to),
+                dstSize = IntSize(column.drawn, row.drawn),
+            )
         }
     }
 }
 
-/** Draws the content and keeps a copy in [layer] for glass floating above it. */
-fun Modifier.glassSource(layer: GraphicsLayer): Modifier = drawWithContent {
-    layer.record { this@drawWithContent.drawContent() }
-    drawLayer(layer)
+private data class ShadowKey(
+    val width: Int, val height: Int, val radius: Float, val blur: Float, val drop: Float, val color: Int,
+) {
+    val margin: Int get() = ceil(2 * blur + drop).toInt()
 }
 
-/** Glass that blurs what scrolls beneath it. Android 10 and 11 cannot blur, so it is more solid there. */
+private val shadows = LruCache<ShadowKey, ImageBitmap>(24)
+
+private fun paintShadow(key: ShadowKey): ImageBitmap {
+    val bitmap = createBitmap(key.width + 2 * key.margin, key.height + 2 * key.margin)
+    val pane = android.graphics.Path().apply {
+        val left = key.margin.toFloat()
+        addRoundRect(
+            left, left, left + key.width, left + key.height, key.radius, key.radius, android.graphics.Path.Direction.CW,
+        )
+    }
+    android.graphics.Canvas(bitmap).run {
+        clipOutPath(pane)
+        drawPath(
+            pane,
+            android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = key.color or (0xFF shl 24)
+                setShadowLayer(key.blur, 0f, key.drop, key.color)
+            },
+        )
+    }
+    return bitmap.asImageBitmap()
+}
+
+private class Slice(val from: Int, val size: Int, val to: Int, val drawn: Int)
+
+/** Start, stretched middle and end along one side, or all of it in one piece if it is short. */
+private fun slices(painted: Int, wanted: Int, corner: Int, margin: Int): List<Slice> {
+    val end = margin + corner
+    return if (painted == wanted) {
+        listOf(Slice(0, painted + 2 * margin, -margin, painted + 2 * margin))
+    } else {
+        listOf(
+            Slice(0, end, -margin, end),
+            Slice(end, 1, corner, wanted - 2 * corner),
+            Slice(end + 1, end, wanted - corner, end),
+        )
+    }
+}
+
+/**
+ * Glass that floats above moving content. It is nearly solid instead of blurring what is behind it:
+ * a live blur draws the whole page a second time in every frame of a scroll.
+ */
 @Composable
-fun Modifier.floatingGlass(
-    source: GraphicsLayer,
-    shape: androidx.compose.ui.graphics.Shape,
-    onDraw: () -> Unit,
-): Modifier {
-    val solid = Day.colors.menu
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-        return clip(shape).background(solid.copy(alpha = 0.94f)).border(1.dp, Day.colors.glassEdgeTop, shape)
-    }
-    val blurred = rememberGraphicsLayer()
-    var position by remember { mutableStateOf(Offset.Zero) }
-    return onGloballyPositioned { position = it.positionInRoot() }
-        .clip(shape)
-        .drawBehind {
-            onDraw()
-            val radius = 24.dp.toPx()
-            blurred.renderEffect = BlurEffect(radius, radius)
-            blurred.record { translate(-position.x, -position.y) { drawLayer(source) } }
-            drawLayer(blurred)
-            drawRect(solid.copy(alpha = 0.62f))
-        }
-        .border(1.dp, Brush.verticalGradient(listOf(Day.colors.glassEdgeTop, Day.colors.glassEdgeBottom)), shape)
-}
+fun Modifier.floatingGlass(shape: androidx.compose.ui.graphics.Shape): Modifier = this
+    .glassShadow(shape, Day.colors.shadow)
+    .clip(shape)
+    .background(Day.colors.menu.copy(alpha = 0.98f))
+    .border(1.dp, Brush.verticalGradient(listOf(Day.colors.glassEdgeTop, Day.colors.glassEdgeBottom)), shape)
 
 @Composable
 fun Pane(

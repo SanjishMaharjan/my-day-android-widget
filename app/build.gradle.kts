@@ -16,8 +16,16 @@ android {
         applicationId = "com.myday.app"
         minSdk = 29 // Android 10
         targetSdk = 36
-        versionCode = 5
-        versionName = "3.1"
+        versionCode = 6
+        versionName = "3.2"
+    }
+
+    buildTypes {
+        // The one to use. A debug build runs Compose several times slower. It has the same key as the
+        // debug build, so either installs over the other and the data stays.
+        release {
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
 
     buildFeatures {

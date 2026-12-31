@@ -10,13 +10,16 @@ has no internet permission, no account and no tracking, and it is left out of ba
 
 1. Install the latest Android Studio from <https://developer.android.com/studio>.
 2. **File > Open**, choose this project folder, and wait for the sync. Accept any SDK it offers to install.
-3. **Build > Generate App Bundles or APKs > Generate APKs**.
+3. In **Build > Select Build Variant**, choose **release**. A debug build is several times slower to scroll and open.
+4. **Build > Generate App Bundles or APKs > Generate APKs**.
 
 **Command line** (needs JDK 17 or later and the Android SDK, with `ANDROID_HOME` set)
 
-    ./gradlew assembleDebug        # Windows: gradlew.bat assembleDebug
+    ./gradlew assembleRelease        # Windows: gradlew.bat assembleRelease
 
-Either way the APK is `app/build/outputs/apk/debug/app-debug.apk`.
+Either way the APK is `app/build/outputs/apk/release/app-release.apk`. It is signed with this computer's own
+debug key, like a debug build, so the two install over each other. An APK built on another computer has another
+key, and Android then asks you to uninstall the app first: save a copy in **Settings** before that.
 
 ## Install it on your phone
 
@@ -25,11 +28,11 @@ Either way the APK is `app/build/outputs/apk/debug/app-debug.apk`.
 1. On the phone: **Settings > About phone**, tap **Build number** seven times.
 2. In **Developer options**, turn on **USB debugging**.
 3. Connect the phone and accept the prompt on its screen.
-4. Press **Run** in Android Studio, or run `./gradlew installDebug`.
+4. Press **Run** in Android Studio, or run `./gradlew installRelease`.
 
 **By copying the APK**
 
-1. Send `app-debug.apk` to the phone and open it in the Files app.
+1. Send `app-release.apk` to the phone and open it in the Files app.
 2. Allow installs from that app when asked, then tap **Install**.
 
 An update installs over the old version and keeps your data. "App not installed" usually means the copy on
@@ -54,7 +57,8 @@ the phone was built on another computer. Uninstall that one first. This deletes 
   streaks, a completion rate, a calendar where a past day can be corrected, history and a reminder. Archiving
   hides a habit and keeps its history.
 - **Notes:** written or spoken, with search. A note saves itself when you leave it. Tap the microphone, also
-  beside **New task**, and talk.
+  beside **New task**, and talk. The microphone on a widget opens a small window that listens for a new task,
+  because Android does not let a widget use the microphone itself.
 - **Usage:** seven days of screen time, mobile data and Wi-Fi, and the most used apps of each day.
 - **Focus:** 15, 25, 50 or 90 minutes, or any length up to 3 hours, with short and long breaks. A session can
   belong to a task. It blocks no other apps.

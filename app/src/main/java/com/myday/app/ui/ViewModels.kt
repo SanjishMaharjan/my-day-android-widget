@@ -40,20 +40,24 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Off the main thread, so that saving never holds up drawing, and one at a time, in the order of the taps. */
+private val changes = Dispatchers.Default.limitedParallelism(1)
+
 abstract class MyDayViewModel(protected val app: AppContainer) : ViewModel() {
     /** Nothing is read while no screen is looking. The pause covers a turn of the phone. */
     protected fun <T> Flow<T>.state(initial: T): StateFlow<T> =
-        stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
+        flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
 
     /** Runs a change. It finishes even if the user leaves the app meanwhile. */
     fun act(change: suspend AppContainer.() -> Unit) {
-        app.scope.launch(Dispatchers.Main.immediate) { app.change() }
+        app.scope.launch(changes) { app.change() }
     }
 
     /** The date, moving on at midnight while the app stays open. */

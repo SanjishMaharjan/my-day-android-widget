@@ -2,5 +2,14 @@
     <style name="Theme.MyDay" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
+        <!-- The sky's own colour, so the app does not flash white while it opens. -->
+        <item name="android:windowBackground">@color/sky</item>
+    </style>
+
+    <style name="Theme.MyDay.Window">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.4</item>
     </style>
 </resources>

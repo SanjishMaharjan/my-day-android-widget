@@ -40,13 +40,14 @@ class FocusWidgetReceiver : WidgetReceiver(FocusWidget())
 
 class UsageWidgetReceiver : WidgetReceiver(UsageWidget())
 
-val widgetReceivers = listOf(
-    MyDayWidgetReceiver::class.java,
-    CompactWidgetReceiver::class.java,
-    FocusWidgetReceiver::class.java,
-    UsageWidgetReceiver::class.java,
+val widgetReceivers: Map<Class<out WidgetReceiver>, () -> GlanceAppWidget> = mapOf(
+    MyDayWidgetReceiver::class.java to ::DashboardWidget,
+    CompactWidgetReceiver::class.java to ::CompactWidget,
+    FocusWidgetReceiver::class.java to ::FocusWidget,
+    UsageWidgetReceiver::class.java to ::UsageWidget,
 )
 
-fun anyWidgetPlaced(context: Context): Boolean = widgetReceivers.any {
-    AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, it)).isNotEmpty()
-}
+fun isPlaced(context: Context, receiver: Class<out WidgetReceiver>): Boolean =
+    AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, receiver)).isNotEmpty()
+
+fun anyWidgetPlaced(context: Context): Boolean = widgetReceivers.keys.any { isPlaced(context, it) }

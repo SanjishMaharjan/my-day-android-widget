@@ -10,8 +10,8 @@ import com.myday.app.domain.GoalDay
 import com.myday.app.domain.Habit
 import com.myday.app.domain.HabitLog
 import com.myday.app.domain.Plan
-import com.myday.app.domain.Task
 import com.myday.app.domain.Settings
+import com.myday.app.domain.Task
 import com.myday.app.domain.UsageSnapshot
 import com.myday.app.domain.goalItems
 import com.myday.app.domain.habitItems
@@ -21,6 +21,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.WeekFields
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -61,7 +63,7 @@ class Store(
     fun <T> read(source: () -> Flow<T>): Flow<T> = flow {
         ready()
         emitAll(source())
-    }
+    }.flowOn(Dispatchers.Default)
 
     /** Runs [block] in one transaction. [alsoDay] is a past day it touches, whose report must follow too. */
     suspend fun <T> change(alsoDay: Long? = null, block: suspend MyDayDatabase.() -> T): T {

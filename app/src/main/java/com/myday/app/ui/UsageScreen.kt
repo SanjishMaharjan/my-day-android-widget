@@ -1,5 +1,6 @@
 package com.myday.app.ui
 
+import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -149,13 +150,16 @@ fun WeekPane(days: List<DailyUsage>, settings: Settings, picked: Long, onPick: (
 }
 
 /** Null for an app that has been uninstalled since. */
+private val icons = LruCache<String, ImageBitmap>(40)
+
+/** Null until it is loaded, and for an app that has been removed. */
 @Composable
 private fun appIcon(app: String): ImageBitmap? {
-    val context = LocalContext.current
-    return produceState<ImageBitmap?>(null, app) {
-        value = withContext(Dispatchers.IO) {
-            runCatching { context.packageManager.getApplicationIcon(app).toBitmap(96, 96).asImageBitmap() }.getOrNull()
-        }
+    val packages = LocalContext.current.packageManager
+    return produceState(icons[app], app) {
+        value = icons[app] ?: withContext(Dispatchers.IO) {
+            runCatching { packages.getApplicationIcon(app).toBitmap(96, 96).asImageBitmap() }.getOrNull()
+        }?.also { icons.put(app, it) }
     }.value
 }
 

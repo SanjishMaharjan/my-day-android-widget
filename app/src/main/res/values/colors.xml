@@ -17,4 +17,5 @@
     <!-- Bars that are not the chosen one, and the lighter steps of the calendar. -->
     <color name="bar_soft">#732347B5</color>
     <color name="shadow">#2610213F</color>
+    <color name="sky">#FFC3DEF7</color>
 </resources>

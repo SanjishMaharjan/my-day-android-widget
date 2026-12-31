@@ -138,6 +138,9 @@
     <string name="note_hint">Write or speak your note</string>
     <string name="note_saved_by_itself">Saved by itself when you leave this page.</string>
     <string name="delete_note">Delete note</string>
+    <string name="speak_task">Speak a new task</string>
+    <string name="speak_or_type">Speak or type</string>
+    <string name="task_added">Task added</string>
     <string name="speak">Speak</string>
     <string name="stop_listening">Stop listening</string>
     <string name="listening">Listening…</string>
